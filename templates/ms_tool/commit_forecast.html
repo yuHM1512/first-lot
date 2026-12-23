@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Commit vs Forecast · MS Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/figma-vibe.css" />
+    <style>
+        body { font-family: 'Roboto', sans-serif; touch-action: manipulation; }
+        @media (min-width: 768px) { html { scroll-padding-top: 8.5rem; } }
+        .num { font-variant-numeric: tabular-nums; }
+        .tab[aria-selected="true"], .tab[aria-selected="true"]:hover { background: #0f172a !important; color: #fff !important; border-color: #0f172a !important; }
+        .row-btn[aria-current="true"] { background: #eff6ff; box-shadow: inset 4px 0 0 #2563eb; }
+        .row-btn:focus-visible, button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+            outline: 3px solid #2563eb; outline-offset: 2px;
+        }
+        .skeleton { background: linear-gradient(90deg, #eef2f7 25%, #f8fafc 50%, #eef2f7 75%); background-size: 200% 100%; animation: sk 1.2s infinite; }
+        @keyframes sk { to { background-position: -200% 0; } }
+        @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } * { scroll-behavior: auto !important; } }
+        .field { border: 1px solid #cbd5e1; border-radius: .75rem; padding: .55rem .75rem; background: #fff; font-size: .95rem; }
+        .btn { display: inline-flex; align-items: center; gap: .4rem; border-radius: .75rem; padding: .55rem 1rem; font-weight: 600; font-size: .9rem; }
+        .btn-primary { background: #2563eb; color: #fff; }
+        .btn-primary:hover { background: #1d4ed8; }
+        .btn-ghost { background: #fff; border: 1px solid #cbd5e1; color: #0f172a; }
+        .btn-ghost:hover { background: #f8fafc; }
+        .btn:disabled { opacity: .5; cursor: not-allowed; }
+    </style>
+</head>
+
+<body class="min-h-screen figma-ui text-slate-900">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 btn btn-primary">Bỏ qua tới nội dung</a>
+    <!-- Top bar -->
+    <header class="border-b border-slate-200/70 bg-white/80 backdrop-blur md:sticky md:top-0 z-30">
+        <div class="max-w-[1400px] mx-auto px-4 md:px-6 py-3 flex flex-wrap items-center gap-x-6 gap-y-2">
+            <a href="/ms-tool/" class="inline-flex items-center gap-1 text-sm text-slate-600 hover:text-slate-900">
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_back</span> MS Tool
+            </a>
+            <div class="flex-1 min-w-[260px]">
+                <h1 class="text-xl font-bold leading-tight">Commit vs Forecast</h1>
+                <p id="context-line" class="text-sm text-slate-500" aria-live="polite">Đang tải dữ liệu từ Google Sheet…</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <span id="sync-info" class="text-xs text-slate-500 hidden md:inline"></span>
+                <a href="{{ sheet_url }}" target="_blank" rel="noopener" class="btn btn-ghost" aria-label="Mở Google Sheet nguồn">
+                    <span class="material-symbols-outlined text-lg" aria-hidden="true">table_view</span>
+                    <span class="hidden sm:inline">Google Sheet</span>
+                </a>
+                <button id="btn-sync" class="btn btn-primary" type="button">
+                    <span class="material-symbols-outlined text-lg" aria-hidden="true">sync</span> Đồng bộ
+                </button>
+            </div>
+        </div>
+        <nav class="max-w-[1400px] mx-auto px-4 md:px-6 pb-3 flex gap-2" role="tablist" aria-label="Chế độ xem">
+            <button class="tab btn btn-ghost" role="tab" id="tab-alerts" aria-controls="panel-alerts" aria-selected="true" data-tab="alerts">Cảnh báo</button>
+            <button class="tab btn btn-ghost" role="tab" id="tab-email" aria-controls="panel-email" aria-selected="false" data-tab="email">Email &amp; lịch gửi</button>
+            <button class="tab btn btn-ghost" role="tab" id="tab-rules" aria-controls="panel-rules" aria-selected="false" data-tab="rules">Quy tắc</button>
+        </nav>
+    </header>
+
+    <div id="error-box" class="hidden max-w-[1400px] mx-auto mt-4 px-4 md:px-6">
+        <div class="rounded-xl border border-red-200 bg-red-50 text-red-800 p-4 text-sm" role="alert"></div>
+    </div>
+
+    <main id="main" class="max-w-[1400px] mx-auto px-4 md:px-6 py-6">
+        <!-- ============================================================ ALERTS -->
+        <section id="panel-alerts" role="tabpanel" aria-labelledby="tab-alerts">
+            <!-- Summary -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="summary">
+                <div class="glass-card rounded-2xl p-4">
+                    <div class="text-sm text-slate-500">Item cần đặt thêm</div>
+                    <div class="mt-1 text-3xl font-black num" id="k-items">–</div>
+                    <div class="text-xs text-slate-500 mt-1" id="k-items-sub">&nbsp;</div>
+                </div>
+                <div class="glass-card rounded-2xl p-4">
+                    <div class="text-sm text-slate-500">Tổng số lượng To Buy</div>
+                    <div class="mt-1 text-3xl font-black num text-orange-600" id="k-buy">–</div>
+                    <div class="text-xs text-slate-500 mt-1" id="k-buy-sub">&nbsp;</div>
+                </div>
+                <div class="glass-card rounded-2xl p-4">
+                    <div class="text-sm text-slate-500">Hết hàng gấp</div>
+                    <div class="mt-1 text-3xl font-black num text-red-600" id="k-urgent">–</div>
+                    <div class="text-xs text-slate-500 mt-1" id="k-urgent-sub">&nbsp;</div>
+                </div>
+                <div class="glass-card rounded-2xl p-4">
+                    <div class="text-sm text-slate-500">Item đã kiểm tra</div>
+                    <div class="mt-1 text-3xl font-black num" id="k-checked">–</div>
+                    <div class="text-xs text-slate-500 mt-1" id="k-checked-sub">&nbsp;</div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <form id="filters" class="mt-5 flex flex-wrap items-end gap-3" onsubmit="return false">
+                <label class="flex flex-col text-sm text-slate-600 gap-1 grow sm:grow-0">
+                    Tìm kiếm
+                    <input id="f-q" type="search" class="field w-full sm:w-64" placeholder="Iman, Model, Item, tên hàng…" autocomplete="off" />
+                </label>
+                <label class="flex flex-col text-sm text-slate-600 gap-1">
+                    MS
+                    <select id="f-ms" class="field"><option value="">Tất cả</option></select>
+                </label>
+                <label class="flex flex-col text-sm text-slate-600 gap-1">
+                    SPL
+                    <select id="f-spl" class="field"><option value="">Tất cả</option></select>
+                </label>
+                <label class="inline-flex items-center gap-2 text-sm text-slate-700 h-10">
+                    <input id="f-urgent" type="checkbox" class="w-4 h-4 accent-red-600" /> Chỉ hết hàng gấp
+                </label>
+                <label class="inline-flex items-center gap-2 text-sm text-slate-700 h-10">
+                    <input id="f-covered" type="checkbox" class="w-4 h-4 accent-blue-600" /> Hiện cả item đủ hàng
+                </label>
+                <div class="ml-auto flex gap-2">
+                    <button type="button" id="btn-reset" class="btn btn-ghost">Bỏ lọc</button>
+                    <a id="btn-export" class="btn btn-ghost" href="/api/ms-tool/commit-forecast/export.xlsx">
+                        <span class="material-symbols-outlined text-lg" aria-hidden="true">download</span> Excel
+                    </a>
+                </div>
+            </form>
+
+            <div class="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_440px] items-start">
+                <!-- Table -->
+                <div class="glass-card rounded-2xl overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm" aria-describedby="table-caption">
+                            <caption id="table-caption" class="text-left px-4 py-3 text-slate-500 border-b border-slate-100"></caption>
+                            <thead class="bg-slate-50 text-slate-600 text-left whitespace-nowrap">
+                                <tr>
+                                    <th scope="col" class="px-4 py-2 font-medium">Iman · Item</th>
+                                    <th scope="col" class="px-3 py-2 font-medium">Size</th>
+                                    <th scope="col" class="px-3 py-2 font-medium text-right" id="th-fc">Forecast</th>
+                                    <th scope="col" class="px-3 py-2 font-medium text-right">Commit</th>
+                                    <th scope="col" class="px-3 py-2 font-medium">Hết hàng</th>
+                                    <th scope="col" class="px-3 py-2 font-medium text-right">To Buy</th>
+                                    <th scope="col" class="px-3 py-2 font-medium">MS · SPL</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rows">
+                                <tr><td colspan="7" class="p-4"><div class="skeleton h-40 rounded-xl"></div></td></tr>
+                            </tbody>
+                            <tfoot id="rows-foot" class="bg-slate-50 font-semibold"></tfoot>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Detail -->
+                <aside id="detail" class="glass-card rounded-2xl p-5 lg:sticky lg:top-32" aria-live="polite">
+                    <p class="text-slate-500 text-sm">Chọn một item để xem diễn biến luỹ kế forecast so với commit.</p>
+                </aside>
+            </div>
+        </section>
+
+        <!-- ============================================================ EMAIL -->
+        <section id="panel-email" role="tabpanel" aria-labelledby="tab-email" hidden>
+            <div class="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start">
+                <div class="space-y-5">
+                    <div class="glass-card rounded-2xl p-5">
+                        <div class="flex flex-wrap items-baseline justify-between gap-2">
+                            <h2 class="text-lg font-bold">Người nhận tuần này</h2>
+                            <p class="text-sm text-slate-500">Mỗi MS và SPL nhận đúng các item của mình. Email lấy từ sheet “Email”.</p>
+                        </div>
+                        <div class="mt-4 overflow-x-auto">
+                            <table class="w-full text-sm">
+                                <thead class="text-left text-slate-500">
+                                    <tr>
+                                        <th class="py-2 pr-2 w-8"><input type="checkbox" id="rcpt-all" class="w-4 h-4" aria-label="Chọn tất cả người nhận" /></th>
+                                        <th class="py-2 pr-3 font-medium">Vai trò</th>
+                                        <th class="py-2 pr-3 font-medium">Tên</th>
+                                        <th class="py-2 pr-3 font-medium">Email</th>
+                                        <th class="py-2 pr-3 font-medium text-right">Item</th>
+                                        <th class="py-2 pr-3 font-medium text-right">To Buy</th>
+                                        <th class="py-2 font-medium"><span class="sr-only">Xem trước</span></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rcpt-rows"></tbody>
+                            </table>
+                        </div>
+                        <div class="mt-5 flex flex-wrap items-end gap-3 border-t border-slate-100 pt-4">
+                            <button type="button" id="btn-send" class="btn btn-primary" disabled>
+                                <span class="material-symbols-outlined text-lg" aria-hidden="true">send</span>
+                                <span id="btn-send-label">Gửi email</span>
+                            </button>
+                            <label class="flex flex-col text-sm text-slate-600 gap-1">
+                                Gửi thử tất cả về một địa chỉ
+                                <input id="test-email" type="email" name="test_email" autocomplete="email" spellcheck="false" class="field w-72" placeholder="ten@hachiba.com.vn…" value="{{ user.email or '' }}" />
+                            </label>
+                            <button type="button" id="btn-test" class="btn btn-ghost">Gửi thử</button>
+                        </div>
+                        <div id="send-confirm" class="hidden mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm">
+                            <p id="send-confirm-text"></p>
+                            <div class="mt-3 flex gap-2">
+                                <button type="button" id="btn-send-yes" class="btn btn-primary">Xác nhận gửi</button>
+                                <button type="button" id="btn-send-no" class="btn btn-ghost">Huỷ</button>
+                            </div>
+                        </div>
+                        <div id="send-result" class="mt-4 text-sm" aria-live="polite"></div>
+                    </div>
+
+                    <div class="glass-card rounded-2xl p-5">
+                        <h2 class="text-lg font-bold">Lịch sử gửi</h2>
+                        <div class="mt-3 overflow-x-auto">
+                            <table class="w-full text-sm">
+                                <thead class="text-left text-slate-500">
+                                    <tr>
+                                        <th class="py-2 pr-3 font-medium">Thời gian</th>
+                                        <th class="py-2 pr-3 font-medium">Tuần</th>
+                                        <th class="py-2 pr-3 font-medium">Người nhận</th>
+                                        <th class="py-2 pr-3 font-medium text-right">Item</th>
+                                        <th class="py-2 pr-3 font-medium">Kết quả</th>
+                                        <th class="py-2 font-medium">Bởi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="log-rows"><tr><td colspan="6" class="py-3 text-slate-500">Chưa có email nào được gửi.</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-2xl p-5 xl:sticky xl:top-36">
+                    <div class="flex items-baseline justify-between gap-2">
+                        <h2 class="text-lg font-bold">Xem trước email</h2>
+                        <span id="preview-name" class="text-sm text-slate-500"></span>
+                    </div>
+                    <iframe id="preview" title="Xem trước email" class="mt-3 w-full h-[640px] rounded-xl border border-slate-200 bg-white"></iframe>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================ RULES -->
+        <section id="panel-rules" role="tabpanel" aria-labelledby="tab-rules" hidden>
+            <form id="rules-form" class="grid gap-5 lg:grid-cols-2 items-start" onsubmit="return false">
+                <div class="glass-card rounded-2xl p-5 space-y-5">
+                    <div>
+                        <h2 class="text-lg font-bold">Quy tắc cảnh báo</h2>
+                        <p class="text-sm text-slate-500 mt-1">Kết quả bên dưới cập nhật ngay khi đổi số tuần, trước khi lưu.</p>
+                    </div>
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <label class="flex flex-col gap-1 text-sm text-slate-700">
+                            Số tuần kiểm tra
+                            <input name="check_weeks" type="number" min="1" max="52" class="field num" required />
+                            <span class="text-xs text-slate-500" id="hint-check"></span>
+                        </label>
+                        <label class="flex flex-col gap-1 text-sm text-slate-700">
+                            Số tuần đặt hàng
+                            <input name="order_weeks" type="number" min="1" max="52" class="field num" required />
+                            <span class="text-xs text-slate-500" id="hint-order"></span>
+                        </label>
+                        <label class="flex flex-col gap-1 text-sm text-slate-700">
+                            Bắt đầu tính từ
+                            <select name="start_offset" class="field">
+                                <option value="0">Tuần hiện tại (Wn) – như Apps Script</option>
+                                <option value="1">Tuần sau (Wn+1) – như slide</option>
+                            </select>
+                        </label>
+                        <label class="flex flex-col gap-1 text-sm text-slate-700">
+                            “Hết hàng gấp” nếu hết trong
+                            <select name="urgent_weeks" class="field">
+                                <option value="0">Tuần đầu tiên</option>
+                                <option value="1">2 tuần đầu</option>
+                                <option value="3">4 tuần đầu</option>
+                                <option value="7">8 tuần đầu</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="rounded-xl bg-slate-50 p-4 text-sm" id="rule-effect" aria-live="polite">&nbsp;</div>
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        Cảnh báo khi luỹ kế forecast trong cửa sổ kiểm tra lớn hơn stock commit.
+                        To Buy = forecast trong cửa sổ đặt hàng − stock commit. Stock commit = tổng số lượng commit theo Item (sheet #Commit).
+                    </p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-5 space-y-5">
+                    <div>
+                        <h2 class="text-lg font-bold">Lịch gửi email tự động</h2>
+                        <p class="text-sm text-slate-500 mt-1" id="schedule-next"></p>
+                    </div>
+                    <label class="inline-flex items-center gap-2 text-sm font-medium">
+                        <input name="is_active" type="checkbox" class="w-4 h-4 accent-blue-600" /> Bật gửi tự động
+                    </label>
+                    <div class="grid sm:grid-cols-3 gap-4">
+                        <label class="flex flex-col gap-1 text-sm text-slate-700 sm:col-span-3">
+                            Tần suất
+                            <select name="schedule_mode" class="field">
+                                <option value="monthly_2nd_week">Tuần thứ 2 hàng tháng (theo SOP)</option>
+                                <option value="weekly">Hàng tuần</option>
+                            </select>
+                        </label>
+                        <label class="flex flex-col gap-1 text-sm text-slate-700 sm:col-span-2">
+                            Ngày
+                            <select name="send_day" class="field">
+                                <option value="0">Thứ 2</option><option value="1">Thứ 3</option><option value="2">Thứ 4</option>
+                                <option value="3">Thứ 5</option><option value="4">Thứ 6</option><option value="5">Thứ 7</option>
+                                <option value="6">Chủ nhật</option>
+                            </select>
+                        </label>
+                        <label class="flex flex-col gap-1 text-sm text-slate-700">
+                            Giờ
+                            <input name="send_time" type="time" class="field" required />
+                        </label>
+                    </div>
+                    <fieldset class="flex flex-wrap gap-5 text-sm">
+                        <legend class="text-slate-700 mb-2">Gửi cho</legend>
+                        <label class="inline-flex items-center gap-2"><input name="send_to_ms" type="checkbox" class="w-4 h-4 accent-blue-600" /> MS (Merchandiser)</label>
+                        <label class="inline-flex items-center gap-2"><input name="send_to_spl" type="checkbox" class="w-4 h-4 accent-blue-600" /> SPL (Decathlon)</label>
+                    </fieldset>
+                    <label class="flex flex-col gap-1 text-sm text-slate-700">
+                        CC (cách nhau bởi dấu phẩy)
+                        <input name="cc_emails" type="text" class="field" placeholder="truongphong@hachiba.com.vn" />
+                    </label>
+                    <div class="flex items-center gap-3 border-t border-slate-100 pt-4">
+                        <button type="button" id="btn-save" class="btn btn-primary">Lưu cài đặt</button>
+                        <span id="save-result" class="text-sm" aria-live="polite"></span>
+                    </div>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <script>
+    (() => {
+        const API = '/api/ms-tool/commit-forecast';
+        const fmt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+        const $ = (id) => document.getElementById(id);
+        const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const DAYS = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'];
+
+        const state = { data: null, selectedKey: null, previewKey: null, checked: new Set() };
+        const params = new URLSearchParams(location.search);
+
+        // ------------------------------------------------------------ helpers
+        const rowKey = (r) => `${r.iman}|${r.item}|${r.key_figure || ''}`;
+        function showError(msg) {
+            const box = $('error-box');
+            box.classList.toggle('hidden', !msg);
+            box.firstElementChild.textContent = msg || '';
+        }
+        async function api(path, opts = {}) {
+            const res = await fetch(API + path, { headers: { 'Content-Type': 'application/json' }, ...opts });
+            if (res.status === 401) { location.href = '/login?next=' + encodeURIComponent(location.pathname); throw new Error('401'); }
+            const body = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(typeof body.detail === 'string' ? body.detail : JSON.stringify(body.detail || body));
+            return body;
+        }
+
+        // ------------------------------------------------------------ tabs
+        function selectTab(name, push = true) {
+            document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
+            ['alerts', 'email', 'rules'].forEach(n => { $('panel-' + n).hidden = n !== name; });
+            if (push) history.replaceState(null, '', location.pathname + location.search + '#' + name);
+            if (name === 'email') loadLog();
+        }
+        document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => selectTab(t.dataset.tab)));
+        document.querySelector('[role=tablist]').addEventListener('keydown', (e) => {
+            if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+            const tabs = [...document.querySelectorAll('.tab')];
+            const i = tabs.indexOf(document.activeElement);
+            const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+            next.focus(); selectTab(next.dataset.tab);
+        });
+
+        // ------------------------------------------------------------ load
+        async function load(refresh = false) {
+            const btn = $('btn-sync');
+            btn.disabled = true;
+            try {
+                const data = await api('/data' + (refresh ? '?refresh=true' : ''));
+                state.data = data;
+                showError(data.source.warning ? 'Lần đồng bộ gần nhất lỗi, đang hiển thị dữ liệu cũ: ' + data.source.warning : '');
+                renderAll();
+            } catch (e) {
+                if (e.message !== '401') showError(e.message);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+        $('btn-sync').addEventListener('click', () => load(true));
+
+        function renderAll() {
+            const d = state.data;
+            const w = d.window;
+            $('context-line').textContent =
+                `Tuần ${d.current_week} · kiểm tra W${w.start} → W${w.check_end} · đặt hàng đến W${w.order_end}`;
+            const t = new Date(d.source.loaded_at);
+            $('sync-info').textContent = `Đồng bộ lúc ${t.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })} · ${d.source.forecast_rows} dòng FC · ${d.source.commit_rows} dòng commit`;
+            $('th-fc').textContent = `FC đến W${w.order_end}`;
+            fillSelect($('f-ms'), uniq([...d.alerts, ...d.covered].map(r => r.ms)), params.get('ms'));
+            fillSelect($('f-spl'), uniq([...d.alerts, ...d.covered].map(r => r.spl)), params.get('spl'));
+            if (params.get('q') && !$('f-q').value) $('f-q').value = params.get('q');
+            renderAlerts();
+            renderRecipients();
+            renderRules(d.settings);
+        }
+        const uniq = (arr) => [...new Set(arr.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi'));
+        function fillSelect(sel, values, initial) {
+            const cur = initial ?? sel.value;
+            sel.innerHTML = '<option value="">Tất cả</option>' + values.map(v => `<option>${esc(v)}</option>`).join('');
+            sel.value = values.includes(cur) ? cur : '';
+        }
+
+        // ------------------------------------------------------------ alerts
+        function filtered() {
+            const d = state.data;
+            const q = $('f-q').value.trim().toLowerCase();
+            const ms = $('f-ms').value, spl = $('f-spl').value;
+            const urgentOnly = $('f-urgent').checked, withCovered = $('f-covered').checked;
+            let rows = d.alerts.map(r => ({ ...r, status: 'alert' }));
+            if (withCovered && !urgentOnly) rows = rows.concat(d.covered.map(r => ({ ...r, status: 'ok', to_buy: 0 })));
+            return rows.filter(r =>
+                (!ms || r.ms === ms) && (!spl || r.spl === spl) && (!urgentOnly || r.urgent) &&
+                (!q || [r.iman, r.model, r.item, r.item_name, r.model_name, r.size].join(' ').toLowerCase().includes(q)));
+        }
+
+        function syncUrl() {
+            const q = new URLSearchParams();
+            if ($('f-q').value.trim()) q.set('q', $('f-q').value.trim());
+            if ($('f-ms').value) q.set('ms', $('f-ms').value);
+            if ($('f-spl').value) q.set('spl', $('f-spl').value);
+            ['ms', 'spl', 'q'].forEach(k => q.has(k) ? params.set(k, q.get(k)) : params.delete(k));
+            history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
+        }
+        function renderAlerts() {
+            const d = state.data, s = d.summary;
+            syncUrl();
+            const rows = filtered();
+            const alerts = rows.filter(r => r.status === 'alert');
+            const isFiltered = alerts.length !== d.alerts.length;
+            const buy = alerts.reduce((a, r) => a + r.to_buy, 0);
+            const urgent = alerts.filter(r => r.urgent).length;
+            const urgentLabel = d.settings.urgent_weeks === 0 ? `ngay tuần ${d.window.start}` : `trong ${d.settings.urgent_weeks + 1} tuần đầu`;
+
+            $('k-items').textContent = fmt.format(alerts.length);
+            $('k-items-sub').textContent = isFiltered ? `trên tổng ${s.items_alerted} item · đang lọc` : `${s.imans_alerted} Iman bị ảnh hưởng`;
+            $('k-buy').textContent = fmt.format(buy);
+            $('k-buy-sub').textContent = isFiltered ? `trên tổng ${fmt.format(s.total_to_buy)} sp` : 'sản phẩm cần đặt thêm NPL';
+            $('k-urgent').textContent = fmt.format(urgent);
+            $('k-urgent-sub').textContent = `hết hàng ${urgentLabel}`;
+            $('k-checked').textContent = fmt.format(s.items_checked);
+            $('k-checked-sub').textContent = `${fmt.format(s.items_checked - s.items_alerted)} item đủ commit`;
+
+            const exportUrl = new URL(API + '/export.xlsx', location.origin);
+            if ($('f-ms').value) exportUrl.searchParams.set('ms', $('f-ms').value);
+            if ($('f-spl').value) exportUrl.searchParams.set('spl', $('f-spl').value);
+            $('btn-export').href = exportUrl.pathname + exportUrl.search;
+
+            $('table-caption').textContent = rows.length
+                ? `${rows.length} dòng · sắp xếp theo tuần hết hàng sớm nhất`
+                : '';
+            const tbody = $('rows');
+            if (!rows.length) {
+                tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-10 text-center text-slate-500">${d.alerts.length ? 'Không có item nào khớp bộ lọc.' : 'Tuần này không có item nào thiếu commit.'}</td></tr>`;
+                $('rows-foot').innerHTML = '';
+                renderDetail(null);
+                return;
+            }
+            tbody.innerHTML = rows.map(r => {
+                const key = rowKey(r);
+                const so = r.status === 'ok'
+                    ? '<span class="text-emerald-700">Đủ hàng</span>'
+                    : `<span class="${r.urgent ? 'text-red-700 font-semibold' : 'text-amber-800'}">${r.urgent ? '● ' : ''}W${esc(r.stockout_week)}</span>`;
+                return `<tr class="row-btn border-t border-slate-100 cursor-pointer hover:bg-slate-50" tabindex="0" data-key="${esc(key)}" aria-current="${key === state.selectedKey}">
+                    <td class="px-4 py-2.5"><div class="font-medium num">${esc(r.iman)} · ${esc(r.item)}</div><div class="text-xs text-slate-500 truncate max-w-[280px]" title="${esc(r.item_name)}">${esc(r.item_name)}</div></td>
+                    <td class="px-3 py-2.5 whitespace-nowrap">${esc(r.size) || '<span class="text-slate-400">–</span>'}</td>
+                    <td class="px-3 py-2.5 text-right num">${fmt.format(r.forecast_order)}</td>
+                    <td class="px-3 py-2.5 text-right num ${r.commit < 0 ? 'text-red-700' : ''}">${fmt.format(r.commit)}</td>
+                    <td class="px-3 py-2.5 whitespace-nowrap">${so}</td>
+                    <td class="px-3 py-2.5 text-right num font-bold ${r.to_buy ? 'text-orange-700' : 'text-slate-400'}">${r.to_buy ? fmt.format(r.to_buy) : '–'}</td>
+                    <td class="px-3 py-2.5 whitespace-nowrap">${esc(r.ms) || '<span class="text-red-600">chưa gán</span>'} <span class="text-slate-400">·</span> ${esc(r.spl) || '–'}</td>
+                </tr>`;
+            }).join('');
+            $('rows-foot').innerHTML = `<tr class="border-t border-slate-200"><td class="px-4 py-2.5" colspan="5">Tổng ${alerts.length} item cần đặt</td><td class="px-3 py-2.5 text-right num text-orange-700">${fmt.format(buy)}</td><td></td></tr>`;
+
+            if (!rows.some(r => rowKey(r) === state.selectedKey)) state.selectedKey = rowKey(rows[0]);
+            markSelected();
+            renderDetail(rows.find(r => rowKey(r) === state.selectedKey));
+        }
+
+        function markSelected() {
+            document.querySelectorAll('#rows .row-btn').forEach(tr => tr.setAttribute('aria-current', String(tr.dataset.key === state.selectedKey)));
+        }
+        function selectRow(tr) {
+            state.selectedKey = tr.dataset.key;
+            markSelected();
+            renderDetail(filtered().find(r => rowKey(r) === state.selectedKey));
+            if (window.matchMedia('(max-width: 1023px)').matches) $('detail').scrollIntoView({ block: 'start' });
+        }
+        $('rows').addEventListener('click', (e) => { const tr = e.target.closest('.row-btn'); if (tr) selectRow(tr); });
+        $('rows').addEventListener('keydown', (e) => {
+            const tr = e.target.closest('.row-btn'); if (!tr) return;
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectRow(tr); }
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                const sib = e.key === 'ArrowDown' ? tr.nextElementSibling : tr.previousElementSibling;
+                if (sib) { sib.focus(); selectRow(sib); }
+            }
+        });
+        ['f-q', 'f-ms', 'f-spl', 'f-urgent', 'f-covered'].forEach(id => $(id).addEventListener('input', renderAlerts));
+        $('btn-reset').addEventListener('click', () => {
+            $('f-q').value = ''; $('f-ms').value = ''; $('f-spl').value = '';
+            $('f-urgent').checked = false; $('f-covered').checked = false; renderAlerts();
+        });
+
+        // ------------------------------------------------------------ detail + chart
+        function renderDetail(r) {
+            const box = $('detail');
+            if (!r) { box.innerHTML = '<p class="text-slate-500 text-sm">Chọn một item để xem diễn biến luỹ kế forecast so với commit.</p>'; return; }
+            const w = state.data.window;
+            const explain = r.status === 'ok'
+                ? `Luỹ kế forecast từ W${w.start} đến W${w.check_end} không vượt stock commit ${fmt.format(r.commit)}. Chưa cần đặt thêm.`
+                : `Luỹ kế forecast vượt stock commit ${fmt.format(r.commit)} ở <b>tuần ${esc(r.stockout_week)}</b>. Cần đặt thêm <b>${fmt.format(r.to_buy)}</b> = ${fmt.format(r.forecast_order)} forecast đến W${w.order_end} − ${r.commit < 0 ? '(' + fmt.format(r.commit) + ')' : fmt.format(r.commit)} commit.`;
+            box.innerHTML = `
+                <div class="text-sm text-slate-500 num">Iman ${esc(r.iman)} · Model ${esc(r.model)} · Item ${esc(r.item)}</div>
+                <h2 class="mt-1 text-lg font-bold leading-snug">${esc(r.item_name)}</h2>
+                <div class="mt-1 text-sm text-slate-600">MS <b>${esc(r.ms) || '–'}</b> · SPL <b>${esc(r.spl) || '–'}</b>${r.size ? ` · Size <b>${esc(r.size)}</b>` : ''}</div>
+                <dl class="mt-4 grid grid-cols-2 gap-3 text-sm">
+                    <div class="rounded-xl bg-slate-50 p-3"><dt class="text-slate-500">Stock commit</dt><dd class="text-xl font-bold num ${r.commit < 0 ? 'text-red-700' : ''}">${fmt.format(r.commit)}</dd></div>
+                    <div class="rounded-xl bg-slate-50 p-3"><dt class="text-slate-500">Forecast đến W${esc(w.order_end)}</dt><dd class="text-xl font-bold num">${fmt.format(r.forecast_order)}</dd></div>
+                    <div class="rounded-xl ${r.status === 'ok' ? 'bg-emerald-50' : 'bg-amber-50'} p-3"><dt class="text-slate-500">Tuần hết hàng</dt><dd class="text-xl font-bold">${r.status === 'ok' ? 'Đủ hàng' : 'W' + esc(r.stockout_week)}</dd></div>
+                    <div class="rounded-xl bg-orange-50 p-3"><dt class="text-slate-500">To Buy</dt><dd class="text-xl font-bold num text-orange-700">${fmt.format(r.to_buy || 0)}</dd></div>
+                </dl>
+                <p class="mt-4 text-sm text-slate-700 leading-relaxed">${explain}</p>
+                <figure class="mt-4">
+                    ${chart(r, w)}
+                    <figcaption class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
+                        <span><span class="inline-block w-3 h-0.5 bg-blue-600 align-middle mr-1"></span>Luỹ kế forecast</span>
+                        <span><span class="inline-block w-3 h-2 bg-slate-300 align-middle mr-1"></span>Forecast tuần</span>
+                        <span><span class="inline-block w-3 border-t-2 border-dashed border-orange-500 align-middle mr-1"></span>Stock commit</span>
+                        <span><span class="inline-block w-3 h-2 bg-blue-100 align-middle mr-1"></span>Cửa sổ kiểm tra</span>
+                    </figcaption>
+                </figure>`;
+        }
+
+        function chart(r, w) {
+            const W = 400, H = 220, pl = 44, pr = 10, pt = 12, pb = 26;
+            const n = r.cumulative.length;
+            if (!n) return '';
+            const maxV = Math.max(r.commit, ...r.cumulative, 1);
+            const minV = Math.min(0, r.commit);
+            const x = (i) => pl + (i + 0.5) * (W - pl - pr) / n;
+            const y = (v) => pt + (maxV - v) * (H - pt - pb) / (maxV - minV || 1);
+            const bw = Math.max(2, (W - pl - pr) / n * 0.6);
+            const checkEnd = x(w.check_weeks - 1) + (W - pl - pr) / n / 2;
+            const ticks = [minV, (minV + maxV) / 2, maxV];
+            const so = r.stockout_index != null ? r.stockout_index - w.start_offset : -1;
+            const labelEvery = Math.ceil(n / 6);
+            return `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="Luỹ kế forecast so với stock commit theo tuần">
+                <rect x="${pl}" y="${pt}" width="${checkEnd - pl}" height="${H - pt - pb}" fill="#dbeafe" opacity=".55"/>
+                ${ticks.map(v => `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" stroke="#e2e8f0"/><text x="${pl - 6}" y="${y(v) + 4}" text-anchor="end" font-size="10" fill="#64748b">${fmt.format(v)}</text>`).join('')}
+                ${r.weekly.map((v, i) => v > 0 ? `<rect x="${x(i) - bw / 2}" y="${y(v)}" width="${bw}" height="${Math.max(0, y(0) - y(v))}" fill="#cbd5e1"><title>W${w.weeks[i]}: ${fmt.format(v)}</title></rect>` : '').join('')}
+                <line x1="${pl}" x2="${W - pr}" y1="${y(r.commit)}" y2="${y(r.commit)}" stroke="#f97316" stroke-width="2" stroke-dasharray="6 4"/>
+                <polyline fill="none" stroke="#2563eb" stroke-width="2.5" points="${r.cumulative.map((v, i) => `${x(i)},${y(v)}`).join(' ')}"/>
+                ${so >= 0 ? `<line x1="${x(so)}" x2="${x(so)}" y1="${pt}" y2="${H - pb}" stroke="#dc2626" stroke-width="1.5"/><circle cx="${x(so)}" cy="${y(r.cumulative[so])}" r="4.5" fill="#dc2626"/><text x="${Math.min(x(so) + 6, W - 60)}" y="${pt + 10}" font-size="11" fill="#b91c1c" font-weight="600">Hết W${esc(r.stockout_week)}</text>` : ''}
+                ${w.weeks.map((lbl, i) => i % labelEvery === 0 ? `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#64748b">${esc(lbl.split('-')[0])}</text>` : '').join('')}
+            </svg>`;
+        }
+
+        // ------------------------------------------------------------ recipients / email
+        const rcptKey = (r) => `${r.role}|${r.key}`;
+        function renderRecipients() {
+            const list = state.data.recipients;
+            state.checked = new Set(list.filter(r => r.email).map(rcptKey));
+            $('rcpt-rows').innerHTML = list.length ? list.map(r => `
+                <tr class="border-t border-slate-100">
+                    <td class="py-2 pr-2"><input type="checkbox" class="rcpt w-4 h-4" data-k="${esc(rcptKey(r))}" ${r.email ? 'checked' : 'disabled'} aria-label="Chọn ${esc(r.name)}"/></td>
+                    <td class="py-2 pr-3"><span class="text-xs font-semibold px-2 py-0.5 rounded ${r.role === 'MS' ? 'bg-blue-50 text-blue-800' : 'bg-cyan-50 text-cyan-800'}">${r.role}</span></td>
+                    <td class="py-2 pr-3 font-medium">${esc(r.name)}</td>
+                    <td class="py-2 pr-3">${r.email ? esc(r.email) : '<span class="text-red-600">Thiếu email trong sheet “Email”</span>'}</td>
+                    <td class="py-2 pr-3 text-right num">${r.rows}</td>
+                    <td class="py-2 pr-3 text-right num">${fmt.format(r.to_buy)}</td>
+                    <td class="py-2"><button type="button" class="preview-btn text-blue-700 hover:underline" data-role="${r.role}" data-key="${esc(r.key)}" data-name="${esc(r.name)}">Xem</button></td>
+                </tr>`).join('') : '<tr><td colspan="7" class="py-4 text-slate-500">Không có item cảnh báo, không cần gửi email.</td></tr>';
+            updateSendButton();
+            const first = list[0];
+            if (first && !state.previewKey) preview(first.role, first.key, first.name);
+        }
+        function updateSendButton() {
+            const n = state.checked.size;
+            $('btn-send').disabled = n === 0;
+            $('btn-send-label').textContent = n ? `Gửi email cho ${n} người` : 'Gửi email';
+            const all = state.data.recipients.filter(r => r.email);
+            $('rcpt-all').checked = all.length > 0 && n === all.length;
+        }
+        $('rcpt-rows').addEventListener('change', (e) => {
+            if (!e.target.classList.contains('rcpt')) return;
+            e.target.checked ? state.checked.add(e.target.dataset.k) : state.checked.delete(e.target.dataset.k);
+            updateSendButton();
+        });
+        $('rcpt-all').addEventListener('change', (e) => {
+            document.querySelectorAll('.rcpt:not(:disabled)').forEach(cb => {
+                cb.checked = e.target.checked;
+                e.target.checked ? state.checked.add(cb.dataset.k) : state.checked.delete(cb.dataset.k);
+            });
+            updateSendButton();
+        });
+        $('rcpt-rows').addEventListener('click', (e) => {
+            const b = e.target.closest('.preview-btn'); if (!b) return;
+            preview(b.dataset.role, b.dataset.key, b.dataset.name);
+        });
+        function preview(role, key, name) {
+            state.previewKey = `${role}|${key}`;
+            $('preview-name').textContent = `${role} · ${name}`;
+            $('preview').src = `/ms-tool/commit-forecast/email-preview?role=${encodeURIComponent(role)}&key=${encodeURIComponent(key)}`;
+        }
+
+        let pendingSend = null;
+        $('btn-send').addEventListener('click', () => {
+            const targets = [...state.checked].map(k => { const [role, ...rest] = k.split('|'); return { role, key: rest.join('|') }; });
+            pendingSend = { targets };
+            $('send-confirm-text').textContent = `Gửi email cảnh báo tuần ${state.data.current_week} cho ${targets.length} người nhận (dữ liệu sẽ được đồng bộ lại từ Google Sheet trước khi gửi)?`;
+            $('send-confirm').classList.remove('hidden');
+            $('btn-send-yes').focus();
+        });
+        $('btn-send-no').addEventListener('click', () => { pendingSend = null; $('send-confirm').classList.add('hidden'); $('btn-send').focus(); });
+        $('btn-send-yes').addEventListener('click', () => { $('send-confirm').classList.add('hidden'); doSend(pendingSend); });
+        $('btn-test').addEventListener('click', () => {
+            const email = $('test-email').value.trim();
+            if (!email || !$('test-email').checkValidity()) { $('send-result').innerHTML = '<span class="text-red-700">Nhập email hợp lệ để gửi thử.</span>'; $('test-email').focus(); return; }
+            doSend({ test_email: email });
+        });
+        async function doSend(payload) {
+            $('send-result').textContent = 'Đang gửi…';
+            ['btn-send', 'btn-test'].forEach(id => $(id).disabled = true);
+            try {
+                const res = await api('/send', { method: 'POST', body: JSON.stringify(payload) });
+                const lines = res.results.map(r => `<li>${r.status === 'sent' ? '✓' : r.status === 'failed' ? '✗' : '–'} ${esc(r.role)} ${esc(r.name)} → ${esc(r.email || 'không có email')}${r.error ? ` <span class="text-red-700">(${esc(r.error)})</span>` : ''}</li>`).join('');
+                $('send-result').innerHTML = `<p class="font-medium">Đã gửi ${res.sent}, lỗi ${res.failed}, bỏ qua ${res.skipped}.</p><ul class="mt-2 space-y-1">${lines}</ul>`;
+                loadLog();
+            } catch (e) {
+                $('send-result').innerHTML = `<span class="text-red-700">${esc(e.message)}</span>`;
+            } finally {
+                $('btn-test').disabled = false; updateSendButton();
+            }
+        }
+        async function loadLog() {
+            try {
+                const logs = await api('/email-log');
+                if (!logs.length) return;
+                const badge = { sent: 'text-emerald-700', failed: 'text-red-700', skipped: 'text-slate-500' };
+                const label = { sent: 'Đã gửi', failed: 'Lỗi', skipped: 'Bỏ qua' };
+                $('log-rows').innerHTML = logs.map(l => `<tr class="border-t border-slate-100">
+                    <td class="py-2 pr-3 whitespace-nowrap">${esc((l.sent_at || '').replace('T', ' '))}</td>
+                    <td class="py-2 pr-3">${esc(l.week)}</td>
+                    <td class="py-2 pr-3">${esc(l.role)} ${esc(l.name)}<div class="text-xs text-slate-500">${esc(l.email || '')}</div></td>
+                    <td class="py-2 pr-3 text-right num">${l.rows}</td>
+                    <td class="py-2 pr-3 ${badge[l.status] || ''}" title="${esc(l.error || '')}">${label[l.status] || esc(l.status)}</td>
+                    <td class="py-2">${esc(l.by)}</td></tr>`).join('');
+            } catch (e) { /* log is optional */ }
+        }
+
+        // ------------------------------------------------------------ rules + schedule
+        const form = $('rules-form');
+        function renderRules(s) {
+            form.check_weeks.value = s.check_weeks; form.order_weeks.value = s.order_weeks;
+            form.start_offset.value = s.start_offset; form.urgent_weeks.value = String(s.urgent_weeks);
+            if (![...form.urgent_weeks.options].some(o => o.value === String(s.urgent_weeks))) {
+                form.urgent_weeks.add(new Option(`${s.urgent_weeks + 1} tuần đầu`, s.urgent_weeks));
+                form.urgent_weeks.value = String(s.urgent_weeks);
+            }
+            form.schedule_mode.value = s.schedule_mode; form.send_day.value = s.send_day; form.send_time.value = s.send_time;
+            form.is_active.checked = s.is_active; form.send_to_ms.checked = s.send_to_ms; form.send_to_spl.checked = s.send_to_spl;
+            form.cc_emails.value = s.cc_emails || '';
+            ruleHints(); scheduleText(s); previewRule();
+        }
+        function ruleHints() {
+            const off = Number(form.start_offset.value), c = Number(form.check_weeks.value), o = Number(form.order_weeks.value);
+            const wk = (i) => i === 0 ? 'Wn' : `Wn+${i}`;
+            $('hint-check').textContent = c ? `${wk(off)} → ${wk(off + c - 1)}` : '';
+            $('hint-order').textContent = o ? `${wk(off)} → ${wk(off + o - 1)}` : '';
+        }
+        function scheduleText(s) {
+            const last = s.last_sent_at ? ` Lần gửi gần nhất: ${s.last_sent_at.replace('T', ' ').slice(0, 16)}.` : '';
+            const when = s.schedule_mode === 'weekly' ? `${DAYS[s.send_day]} hàng tuần` : `${DAYS[s.send_day]} của tuần thứ 2 mỗi tháng`;
+            $('schedule-next').textContent = s.is_active ? `Đang bật: ${when} lúc ${s.send_time}.${last}` : `Đang tắt. Bật để tự động gửi vào ${when} lúc ${s.send_time}.${last}`;
+        }
+        let ruleTimer;
+        async function previewRule() {
+            clearTimeout(ruleTimer);
+            ruleHints();
+            ruleTimer = setTimeout(async () => {
+                const c = Number(form.check_weeks.value), o = Number(form.order_weeks.value), off = Number(form.start_offset.value);
+                const box = $('rule-effect');
+                if (!c || !o || o < c) { box.innerHTML = '<span class="text-red-700">Số tuần đặt hàng phải lớn hơn hoặc bằng số tuần kiểm tra.</span>'; return; }
+                try {
+                    const d = await api(`/data?check_weeks=${c}&order_weeks=${o}&start_offset=${off}`);
+                    const cur = state.data.summary;
+                    const same = d.summary.items_alerted === cur.items_alerted && d.summary.total_to_buy === cur.total_to_buy;
+                    box.innerHTML = `Với quy tắc này: <b>${d.summary.items_alerted}</b> item cảnh báo, To Buy <b>${fmt.format(d.summary.total_to_buy)}</b> (kiểm tra W${esc(d.window.start)} → W${esc(d.window.check_end)}, đặt đến W${esc(d.window.order_end)}).` +
+                        (same ? '' : ` <span class="text-slate-500">Hiện tại: ${cur.items_alerted} item, ${fmt.format(cur.total_to_buy)}.</span>`);
+                } catch (e) { box.innerHTML = `<span class="text-red-700">${esc(e.message)}</span>`; }
+            }, 350);
+        }
+        ['check_weeks', 'order_weeks', 'start_offset'].forEach(n => form[n].addEventListener('input', previewRule));
+        ['schedule_mode', 'send_day', 'send_time', 'is_active'].forEach(n => form[n].addEventListener('input', () => scheduleText({
+            ...state.data.settings, schedule_mode: form.schedule_mode.value, send_day: Number(form.send_day.value),
+            send_time: form.send_time.value, is_active: form.is_active.checked })));
+        $('btn-save').addEventListener('click', async () => {
+            if (!form.reportValidity()) return;
+            const payload = {
+                check_weeks: Number(form.check_weeks.value), order_weeks: Number(form.order_weeks.value),
+                start_offset: Number(form.start_offset.value), urgent_weeks: Number(form.urgent_weeks.value),
+                schedule_mode: form.schedule_mode.value, send_day: Number(form.send_day.value), send_time: form.send_time.value,
+                is_active: form.is_active.checked, send_to_ms: form.send_to_ms.checked, send_to_spl: form.send_to_spl.checked,
+                cc_emails: form.cc_emails.value.trim(),
+            };
+            $('save-result').textContent = 'Đang lưu…';
+            try {
+                await api('/settings', { method: 'POST', body: JSON.stringify(payload) });
+                $('save-result').innerHTML = '<span class="text-emerald-700">Đã lưu. Bảng cảnh báo đã cập nhật theo quy tắc mới.</span>';
+                await load(false);
+            } catch (e) { $('save-result').innerHTML = `<span class="text-red-700">${esc(e.message)}</span>`; }
+        });
+
+        // ------------------------------------------------------------ boot
+        const initialTab = (location.hash || '#alerts').slice(1);
+        selectTab(['alerts', 'email', 'rules'].includes(initialTab) ? initialTab : 'alerts', false);
+        load(false);
+    })();
+    </script>
+</body>
+
+</html>
