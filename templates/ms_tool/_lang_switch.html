@@ -1,0 +1,20 @@
+{# Flags are SVG: Windows has no flag emoji. The choice is stored in the ms_lang cookie; ?lang=en|vi also works. #}
+<div class="lang-switch" role="group" aria-label="{{ t('Ngôn ngữ', 'Language') }}">
+    <button type="button" data-lang="vi" aria-pressed="{{ 'true' if lang == 'vi' else 'false' }}" title="Tiếng Việt" aria-label="Tiếng Việt">
+        <svg viewBox="0 0 30 20" aria-hidden="true"><path fill="#da251d" d="M0 0h30v20H0z"/><path fill="#ff0" d="m15 4 1.35 4.15h4.36l-3.53 2.56 1.35 4.15L15 12.29l-3.53 2.57 1.35-4.15-3.53-2.56h4.36z"/></svg>
+        <span>VI</span>
+    </button>
+    <button type="button" data-lang="en" aria-pressed="{{ 'true' if lang == 'en' else 'false' }}" title="English" aria-label="English">
+        <svg viewBox="0 0 60 40" aria-hidden="true"><path fill="#012169" d="M0 0h60v40H0z"/><path stroke="#fff" stroke-width="8" d="m0 0 60 40M60 0 0 40"/><path stroke="#c8102e" stroke-width="3" d="m0 0 60 40M60 0 0 40"/><path stroke="#fff" stroke-width="13" d="M30 0v40M0 20h60"/><path stroke="#c8102e" stroke-width="8" d="M30 0v40M0 20h60"/></svg>
+        <span>EN</span>
+    </button>
+</div>
+<script>
+    document.querySelectorAll('.lang-switch button').forEach(b => b.addEventListener('click', () => {
+        document.cookie = `ms_lang=${b.dataset.lang}; path=/; max-age=31536000; samesite=lax`;
+        const url = new URL(location.href);
+        url.searchParams.delete('lang');
+        history.replaceState(null, '', url);
+        location.reload();
+    }));
+</script>

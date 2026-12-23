@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
 from database import Base, SessionLocal, engine, get_db
+from ms_tool import i18n
 from ms_tool.commit_forecast import service, sheets
 from ms_tool.models import CommitForecastEmailLog, CommitForecastSetting
 
@@ -59,13 +60,17 @@ class SendIn(BaseModel):
     test_email: Optional[str] = None
 
 
+def _msg(request: Request, vi: str, en: str) -> str:
+    return en if i18n.get_lang(request) == "en" else vi
+
+
 def build_router(get_current_user: Callable) -> APIRouter:
     router = APIRouter()
 
     def require_user(request: Request, db: Session):
         user = get_current_user(db, request)
         if not user:
-            raise HTTPException(status_code=401, detail="Vui lòng đăng nhập")
+            raise HTTPException(status_code=401, detail=_msg(request, "Vui lòng đăng nhập", "Please sign in"))
         return user
 
     # ------------------------------------------------------------------ pages
@@ -74,17 +79,17 @@ def build_router(get_current_user: Callable) -> APIRouter:
         user = get_current_user(db, request)
         if not user:
             return RedirectResponse(url=f"/login?next={request.url.path}")
-        return templates.TemplateResponse(request, "ms_tool/index.html", {
-            "user": user, "settings": service.get_settings(db)})
+        return i18n.remember(request, templates.TemplateResponse(request, "ms_tool/index.html", {
+            "user": user, "settings": service.get_settings(db), **i18n.context(request)}))
 
     @router.get("/ms-tool/commit-forecast/", response_class=HTMLResponse)
     async def commit_forecast_page(request: Request, db: Session = Depends(get_db)):
         user = get_current_user(db, request)
         if not user:
             return RedirectResponse(url=f"/login?next={request.url.path}")
-        return templates.TemplateResponse(request, "ms_tool/commit_forecast.html", {
-            "user": user, "sheet_url": sheets.sheet_url(),
-        })
+        return i18n.remember(request, templates.TemplateResponse(request, "ms_tool/commit_forecast.html", {
+            "user": user, "sheet_url": sheets.sheet_url(), **i18n.context(request),
+        }))
 
     # ------------------------------------------------------------------ data API
     @router.get("/api/ms-tool/commit-forecast/data")
@@ -104,7 +109,7 @@ def build_router(get_current_user: Callable) -> APIRouter:
         try:
             source = service.get_source(force=refresh)
         except Exception as exc:
-            raise HTTPException(status_code=502, detail=f"Không đọc được Google Sheet: {exc}")
+            raise HTTPException(status_code=502, detail=_msg(request, f"Không đọc được Google Sheet: {exc}", f"Cannot read the Google Sheet: {exc}"))
         result = service.analyze(source, cfg, settings.urgent_weeks)
         urgent_until = result["urgent_until"]
         return {
@@ -152,14 +157,15 @@ def build_router(get_current_user: Callable) -> APIRouter:
         role = role.upper()
         rows = service.rows_for(result["alerts"], role, key)
         return HTMLResponse(service.build_email_html(role, key or "(Chưa gán)", rows,
-                                                     result["current_week"], result["window"]))
+                                                     result["current_week"], result["window"],
+                                                     lang=i18n.get_lang(request)))
 
     # ------------------------------------------------------------------ settings / email
     @router.post("/api/ms-tool/commit-forecast/settings")
     def cf_save_settings(payload: SettingsIn, request: Request, db: Session = Depends(get_db)):
         user = require_user(request, db)
         if payload.order_weeks < payload.check_weeks:
-            raise HTTPException(status_code=422, detail="Số tuần đặt hàng phải ≥ số tuần kiểm tra")
+            raise HTTPException(status_code=422, detail=_msg(request, "Số tuần đặt hàng phải ≥ số tuần kiểm tra", "Weeks to order must be ≥ weeks to check"))
         settings = service.get_settings(db)
         for k, v in payload.model_dump().items():
             setattr(settings, k, v.strip() if isinstance(v, str) else v)
@@ -171,17 +177,17 @@ def build_router(get_current_user: Callable) -> APIRouter:
     def cf_send(payload: SendIn, request: Request, db: Session = Depends(get_db)):
         user = require_user(request, db)
         if payload.test_email and "@" not in payload.test_email:
-            raise HTTPException(status_code=422, detail="Email test không hợp lệ")
+            raise HTTPException(status_code=422, detail=_msg(request, "Email test không hợp lệ", "Invalid test email address"))
         if not payload.test_email and not payload.targets:
-            raise HTTPException(status_code=422, detail="Chưa chọn người nhận")
+            raise HTTPException(status_code=422, detail=_msg(request, "Chưa chọn người nhận", "No recipient selected"))
         only = [t.model_dump() for t in payload.targets] if payload.targets is not None else None
         try:
             return service.send_alerts(db, triggered_by=getattr(user, "name", None) or "user",
                                        only=only, test_email=payload.test_email or None)
         except service.RealSendDisabled as exc:
-            raise HTTPException(status_code=403, detail=str(exc))
+            raise HTTPException(status_code=403, detail=_msg(request, str(exc), "Test mode: sending real emails is locked (CF_EMAIL_ENABLED=false)"))
         except Exception as exc:
-            raise HTTPException(status_code=502, detail=f"Chưa gửi email nào: {exc}")
+            raise HTTPException(status_code=502, detail=_msg(request, f"Chưa gửi email nào: {exc}", f"No email was sent: {exc}"))
 
     @router.get("/api/ms-tool/commit-forecast/email-log")
     def cf_email_log(request: Request, limit: int = 50, db: Session = Depends(get_db)):

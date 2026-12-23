@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="{{ lang }}">
 
 <head>
     <meta charset="utf-8" />
@@ -17,42 +17,43 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/static/ms-tool.css?v=3" />
+    <link rel="stylesheet" href="/static/ms-tool.css?v=4" />
 </head>
 
 <body class="min-h-screen ms-ui">
-    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 btn btn-primary">Bỏ qua tới nội dung</a>
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 btn btn-primary">{{ t("Bỏ qua tới nội dung", "Skip to content") }}</a>
     <!-- Top bar -->
     <header class="ms-header md:sticky md:top-0 z-30">
         <div class="max-w-[1400px] mx-auto px-4 md:px-6 pt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
-            <a href="/" class="shrink-0" aria-label="Trang chủ PKDXNK">
+            <a href="/" class="shrink-0" aria-label="{{ t("Trang chủ PKDXNK", "Home") }}">
                 <img src="/static/Logo.png" alt="HACHIBA" width="54" height="40" class="h-10 w-auto" />
             </a>
             <div class="flex-1 min-w-[240px]">
-                <nav aria-label="Đường dẫn" class="text-sm text-brand-500">
+                <nav aria-label="{{ t("Đường dẫn", "Breadcrumb") }}" class="text-sm text-brand-500">
                     <a href="/ms-tool/" class="hover:text-brand-700 hover:underline">MS Tool</a>
                     <span aria-hidden="true">/</span>
                 </nav>
                 <h1 class="text-xl font-bold leading-tight text-brand-900">Commit vs Forecast</h1>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
                 <span id="sync-info" class="text-xs text-brand-500 hidden lg:inline"></span>
-                <a href="{{ sheet_url }}" target="_blank" rel="noopener" class="btn btn-ghost" aria-label="Mở Google Sheet nguồn">
+                {% include "ms_tool/_lang_switch.html" %}
+                <a href="{{ sheet_url }}" target="_blank" rel="noopener" class="btn btn-ghost" aria-label="{{ t("Mở Google Sheet nguồn", "Open the source Google Sheet") }}">
                     <span class="material-symbols-outlined text-lg" aria-hidden="true">table_view</span>
                     <span class="hidden sm:inline">Google Sheet</span>
                 </a>
                 <button id="btn-sync" class="btn btn-primary" type="button">
-                    <span class="material-symbols-outlined text-lg" aria-hidden="true">sync</span> Đồng bộ
+                    <span class="material-symbols-outlined text-lg" aria-hidden="true">sync</span> {{ t("Đồng bộ", "Sync") }}
                 </button>
             </div>
         </div>
         <div class="max-w-[1400px] mx-auto px-4 md:px-6 flex flex-wrap items-end justify-between gap-x-6">
-            <nav class="flex gap-6" role="tablist" aria-label="Chế độ xem">
-                <button class="tab" role="tab" id="tab-alerts" aria-controls="panel-alerts" aria-selected="true" data-tab="alerts">Cảnh báo</button>
-                <button class="tab" role="tab" id="tab-email" aria-controls="panel-email" aria-selected="false" data-tab="email">Email &amp; lịch gửi</button>
-                <button class="tab" role="tab" id="tab-rules" aria-controls="panel-rules" aria-selected="false" data-tab="rules">Quy tắc</button>
+            <nav class="flex gap-6" role="tablist" aria-label="{{ t("Chế độ xem", "View") }}">
+                <button class="tab" role="tab" id="tab-alerts" aria-controls="panel-alerts" aria-selected="true" data-tab="alerts">{{ t("Cảnh báo", "Alerts") }}</button>
+                <button class="tab" role="tab" id="tab-email" aria-controls="panel-email" aria-selected="false" data-tab="email">{{ t("Email &amp; lịch gửi", "Email &amp; schedule") }}</button>
+                <button class="tab" role="tab" id="tab-rules" aria-controls="panel-rules" aria-selected="false" data-tab="rules">{{ t("Quy tắc", "Rules") }}</button>
             </nav>
-            <p id="context-line" class="text-sm text-brand-700 pb-2" aria-live="polite">Đang tải dữ liệu từ Google Sheet…</p>
+            <p id="context-line" class="text-sm text-brand-700 pb-2" aria-live="polite">{{ t("Đang tải dữ liệu từ Google Sheet…", "Loading data from Google Sheet…") }}</p>
         </div>
     </header>
 
@@ -66,22 +67,22 @@
             <!-- Summary band -->
             <div class="kpi-band grid grid-cols-2 lg:grid-cols-4" id="summary">
                 <div class="kpi p-5">
-                    <div class="kpi-label text-sm">Item cần đặt thêm</div>
+                    <div class="kpi-label text-sm">{{ t("Item cần đặt thêm", "Items to order") }}</div>
                     <div class="mt-1 text-4xl font-black num" id="k-items">–</div>
                     <div class="kpi-sub text-xs mt-1" id="k-items-sub">&nbsp;</div>
                 </div>
                 <div class="kpi p-5">
-                    <div class="kpi-label text-sm">Tổng số lượng To Buy</div>
+                    <div class="kpi-label text-sm">{{ t("Tổng số lượng To Buy", "Total To Buy quantity") }}</div>
                     <div class="mt-1 text-4xl font-black num" id="k-buy">–</div>
                     <div class="kpi-sub text-xs mt-1" id="k-buy-sub">&nbsp;</div>
                 </div>
                 <div class="kpi p-5">
-                    <div class="kpi-label text-sm"><span class="dot-signal" aria-hidden="true"></span>Hết hàng gấp</div>
+                    <div class="kpi-label text-sm"><span class="dot-signal" aria-hidden="true"></span>{{ t("Hết hàng gấp", "Urgent stock-out") }}</div>
                     <div class="mt-1 text-4xl font-black num" id="k-urgent">–</div>
                     <div class="kpi-sub text-xs mt-1" id="k-urgent-sub">&nbsp;</div>
                 </div>
                 <div class="kpi p-5">
-                    <div class="kpi-label text-sm">Item đã kiểm tra</div>
+                    <div class="kpi-label text-sm">{{ t("Item đã kiểm tra", "Items checked") }}</div>
                     <div class="mt-1 text-4xl font-black num" id="k-checked">–</div>
                     <div class="kpi-sub text-xs mt-1" id="k-checked-sub">&nbsp;</div>
                 </div>
@@ -90,27 +91,27 @@
             <!-- Filters -->
             <form id="filters" class="mt-5 flex flex-wrap items-end gap-3" onsubmit="return false">
                 <label class="flex flex-col text-sm text-brand-800 gap-1 grow sm:grow-0">
-                    Tìm kiếm
-                    <input id="f-q" type="search" class="field w-full sm:w-64" placeholder="Iman, Model, Item, tên hàng…" autocomplete="off" />
+                    {{ t("Tìm kiếm", "Search") }}
+                    <input id="f-q" type="search" class="field w-full sm:w-64" placeholder="{{ t("Iman, Model, Item, tên hàng…", "Iman, Model, Item, name…") }}" autocomplete="off" />
                 </label>
                 <label class="flex flex-col text-sm text-brand-800 gap-1">
                     MS
-                    <select id="f-ms" class="field"><option value="">Tất cả</option></select>
+                    <select id="f-ms" class="field">{{ t("<option value=\"\">Tất cả</option>", "<option value=\"\">All</option>") }}</select>
                 </label>
                 <label class="flex flex-col text-sm text-brand-800 gap-1">
                     SPL
-                    <select id="f-spl" class="field"><option value="">Tất cả</option></select>
+                    <select id="f-spl" class="field">{{ t("<option value=\"\">Tất cả</option>", "<option value=\"\">All</option>") }}</select>
                 </label>
                 <label class="inline-flex items-center gap-2 text-sm text-brand-800 h-10">
-                    <input id="f-urgent" type="checkbox" class="w-4 h-4" /> Chỉ hết hàng gấp
+                    <input id="f-urgent" type="checkbox" class="w-4 h-4" /> {{ t("Chỉ hết hàng gấp", "Urgent only") }}
                 </label>
                 <label class="inline-flex items-center gap-2 text-sm text-brand-800 h-10">
-                    <input id="f-covered" type="checkbox" class="w-4 h-4" /> Hiện cả item đủ hàng
+                    <input id="f-covered" type="checkbox" class="w-4 h-4" /> {{ t("Hiện cả item đủ hàng", "Include covered items") }}
                 </label>
                 <div class="ml-auto flex gap-2">
-                    <button type="button" id="btn-reset" class="btn btn-ghost">Bỏ lọc</button>
+                    <button type="button" id="btn-reset" class="btn btn-ghost">{{ t("Bỏ lọc", "Clear filters") }}</button>
                     <a id="btn-export" class="btn btn-ghost" href="/api/ms-tool/commit-forecast/export.xlsx">
-                        <span class="material-symbols-outlined text-lg" aria-hidden="true">download</span> Xuất Excel
+                        <span class="material-symbols-outlined text-lg" aria-hidden="true">download</span> {{ t("Xuất Excel", "Export Excel") }}
                     </a>
                 </div>
             </form>
@@ -120,7 +121,7 @@
                 <div class="panel overflow-hidden">
                     <div class="px-4 py-3 text-sm text-brand-700 border-b border-brand-100 flex flex-wrap justify-between gap-x-4">
                         <p id="table-caption">&nbsp;</p>
-                        <p id="scroll-hint" class="text-muted" hidden>Kéo thanh cuộn bên dưới để xem cột bên phải</p>
+                        <p id="scroll-hint" class="text-muted" hidden>{{ t("Kéo thanh cuộn bên dưới để xem cột bên phải", "Scroll sideways to see more columns") }}</p>
                     </div>
                     <div id="scroll-top" class="scroll-top" aria-hidden="true"><div></div></div>
                     <div id="table-scroll" class="table-scroll">
@@ -131,7 +132,7 @@
                                     <th scope="col" class="px-3 py-2.5 font-medium">Size</th>
                                     <th scope="col" class="px-3 py-2.5 font-medium text-right" id="th-fc">Forecast</th>
                                     <th scope="col" class="px-3 py-2.5 font-medium text-right">Commit</th>
-                                    <th scope="col" class="px-3 py-2.5 font-medium">Hết hàng</th>
+                                    <th scope="col" class="px-3 py-2.5 font-medium">{{ t("Hết hàng", "Stock-out") }}</th>
                                     <th scope="col" class="px-3 py-2.5 font-medium text-right">To Buy</th>
                                     <th scope="col" class="px-3 py-2.5 font-medium">MS</th>
                                     <th scope="col" class="px-3 py-2.5 font-medium">SPL</th>
@@ -148,7 +149,7 @@
 
                 <!-- Detail -->
                 <aside id="detail" class="panel p-5 lg:sticky lg:top-32" aria-live="polite">
-                    <p class="text-muted text-sm">Chọn một item để xem diễn biến luỹ kế forecast so với commit.</p>
+                    <p class="text-muted text-sm">{{ t("Chọn một item để xem diễn biến luỹ kế forecast so với commit.", "Select an item to see its cumulative forecast against committed stock.") }}</p>
                 </aside>
             </div>
         </section>
@@ -159,64 +160,64 @@
                 <div class="space-y-5">
                     <div class="panel p-5">
                         <div class="flex flex-wrap items-baseline justify-between gap-2">
-                            <h2 class="text-lg font-bold text-brand-900">Người nhận tuần này</h2>
-                            <p class="text-sm text-muted">Mỗi MS và SPL nhận đúng các item của mình. Email lấy từ sheet “Email”.</p>
+                            <h2 class="text-lg font-bold text-brand-900">{{ t("Người nhận tuần này", "Recipients this week") }}</h2>
+                            <p class="text-sm text-muted">{{ t("Mỗi MS và SPL nhận đúng các item của mình. Email lấy từ sheet “Email”.", "Each MS and SPL receives only their own items. Addresses come from the “Email” sheet.") }}</p>
                         </div>
                         <div class="mt-4 overflow-x-auto">
                             <table class="w-full text-sm">
                                 <thead class="text-left text-muted">
                                     <tr>
-                                        <th class="py-2 pr-2 w-8"><input type="checkbox" id="rcpt-all" class="w-4 h-4" aria-label="Chọn tất cả người nhận" /></th>
-                                        <th class="py-2 pr-3 font-medium">Vai trò</th>
-                                        <th class="py-2 pr-3 font-medium">Tên</th>
+                                        <th class="py-2 pr-2 w-8"><input type="checkbox" id="rcpt-all" class="w-4 h-4" aria-label="{{ t("Chọn tất cả người nhận", "Select all recipients") }}" /></th>
+                                        <th class="py-2 pr-3 font-medium">{{ t("Vai trò", "Role") }}</th>
+                                        <th class="py-2 pr-3 font-medium">{{ t("Tên", "Name") }}</th>
                                         <th class="py-2 pr-3 font-medium">Email</th>
                                         <th class="py-2 pr-3 font-medium text-right">Item</th>
                                         <th class="py-2 pr-3 font-medium text-right">To Buy</th>
-                                        <th class="py-2 font-medium"><span class="sr-only">Xem trước</span></th>
+                                        <th class="py-2 font-medium"><span class="sr-only">{{ t("Xem trước", "Preview") }}</span></th>
                                     </tr>
                                 </thead>
                                 <tbody id="rcpt-rows"></tbody>
                             </table>
                         </div>
                         <p id="send-locked" class="hidden mt-5 rounded-xl border border-amber-200 bg-amber-50 text-amber-900 p-3 text-sm">
-                            <b>Chế độ test:</b> gửi email thật cho MS/SPL đang bị khoá, lịch tự động cũng không chạy. Chỉ dùng được “Xem trước” và “Gửi thử”.
+                            <b>{{ t("Chế độ test:", "Test mode:") }}</b> {{ t("gửi email thật cho MS/SPL đang bị khoá, lịch tự động cũng không chạy. Chỉ dùng được “Xem trước” và “Gửi thử”.", "real emails to MS/SPL are locked and the automatic schedule is paused. Only “Preview” and “Send test” are available.") }}
                         </p>
                         <div class="mt-5 flex flex-wrap items-end gap-3 border-t border-brand-100 pt-4">
                             <button type="button" id="btn-send" class="btn btn-primary" disabled>
                                 <span class="material-symbols-outlined text-lg" aria-hidden="true">send</span>
-                                <span id="btn-send-label">Gửi email</span>
+                                <span id="btn-send-label">{{ t("Gửi email", "Send email") }}</span>
                             </button>
                             <label class="flex flex-col text-sm text-brand-800 gap-1">
-                                Gửi thử tất cả về một địa chỉ
-                                <input id="test-email" type="email" name="test_email" autocomplete="email" spellcheck="false" class="field w-72" placeholder="ten@hachiba.com.vn…" value="{{ user.email or '' }}" />
+                                {{ t("Gửi thử tất cả về một địa chỉ", "Send all as a test to one address") }}
+                                <input id="test-email" type="email" name="test_email" autocomplete="email" spellcheck="false" class="field w-72" placeholder="{{ t("ten@hachiba.com.vn…", "name@example.com…") }}" value="{{ user.email or '' }}" />
                             </label>
-                            <button type="button" id="btn-test" class="btn btn-ghost">Gửi thử</button>
+                            <button type="button" id="btn-test" class="btn btn-ghost">{{ t("Gửi thử", "Send test") }}</button>
                         </div>
                         <div id="send-confirm" class="hidden mt-4 rounded-xl border border-brand-200 bg-brand-50 p-4 text-sm">
                             <p id="send-confirm-text"></p>
                             <div class="mt-3 flex gap-2">
-                                <button type="button" id="btn-send-yes" class="btn btn-primary">Xác nhận gửi</button>
-                                <button type="button" id="btn-send-no" class="btn btn-ghost">Huỷ</button>
+                                <button type="button" id="btn-send-yes" class="btn btn-primary">{{ t("Xác nhận gửi", "Confirm send") }}</button>
+                                <button type="button" id="btn-send-no" class="btn btn-ghost">{{ t("Huỷ", "Cancel") }}</button>
                             </div>
                         </div>
                         <div id="send-result" class="mt-4 text-sm" aria-live="polite"></div>
                     </div>
 
                     <div class="panel p-5">
-                        <h2 class="text-lg font-bold text-brand-900">Lịch sử gửi</h2>
+                        <h2 class="text-lg font-bold text-brand-900">{{ t("Lịch sử gửi", "Send history") }}</h2>
                         <div class="mt-3 overflow-x-auto">
                             <table class="w-full text-sm">
                                 <thead class="text-left text-muted">
                                     <tr>
-                                        <th class="py-2 pr-3 font-medium">Thời gian</th>
-                                        <th class="py-2 pr-3 font-medium">Tuần</th>
-                                        <th class="py-2 pr-3 font-medium">Người nhận</th>
+                                        <th class="py-2 pr-3 font-medium">{{ t("Thời gian", "Time") }}</th>
+                                        <th class="py-2 pr-3 font-medium">{{ t("Tuần", "Week") }}</th>
+                                        <th class="py-2 pr-3 font-medium">{{ t("Người nhận", "Recipient") }}</th>
                                         <th class="py-2 pr-3 font-medium text-right">Item</th>
-                                        <th class="py-2 pr-3 font-medium">Kết quả</th>
-                                        <th class="py-2 font-medium">Bởi</th>
+                                        <th class="py-2 pr-3 font-medium">{{ t("Kết quả<", "Result<") }}/th>
+                                        <th class="py-2 font-medium">{{ t("Bởi", "By") }}</th>
                                     </tr>
                                 </thead>
-                                <tbody id="log-rows"><tr><td colspan="6" class="py-3 text-muted">Chưa có email nào được gửi.</td></tr></tbody>
+                                <tbody id="log-rows"><tr><td colspan="6" class="py-3 text-muted">{{ t("Chưa có email nào được gửi.", "No emails sent yet.") }}</td></tr></tbody>
                             </table>
                         </div>
                     </div>
@@ -224,10 +225,13 @@
 
                 <div class="panel p-5 xl:sticky xl:top-36">
                     <div class="flex items-baseline justify-between gap-2">
-                        <h2 class="text-lg font-bold text-brand-900">Xem trước email</h2>
+                        <h2 class="text-lg font-bold text-brand-900">{{ t("Xem trước email", "Email preview") }}</h2>
                         <span id="preview-name" class="text-sm text-muted"></span>
                     </div>
-                    <iframe id="preview" title="Xem trước email" class="mt-3 w-full h-[640px] rounded-xl border border-brand-100 bg-white"></iframe>
+                    {% if lang == "en" %}
+                    <p class="mt-1 text-xs text-muted">Translated for viewing. Emails are sent in Vietnamese.</p>
+                    {% endif %}
+                    <iframe id="preview" title="{{ t("Xem trước email", "Email preview") }}" class="mt-3 w-full h-[640px] rounded-xl border border-brand-100 bg-white"></iframe>
                 </div>
             </div>
         </section>
@@ -237,84 +241,82 @@
             <form id="rules-form" class="grid gap-5 lg:grid-cols-2 items-start" onsubmit="return false">
                 <div class="panel p-5 space-y-5">
                     <div>
-                        <h2 class="text-lg font-bold text-brand-900">Quy tắc cảnh báo</h2>
-                        <p class="text-sm text-muted mt-1">Kết quả bên dưới cập nhật ngay khi đổi số tuần, trước khi lưu.</p>
+                        <h2 class="text-lg font-bold text-brand-900">{{ t("Quy tắc cảnh báo", "Alert rule") }}</h2>
+                        <p class="text-sm text-muted mt-1">{{ t("Kết quả bên dưới cập nhật ngay khi đổi số tuần, trước khi lưu.", "The result below updates as you change the weeks, before saving.") }}</p>
                     </div>
                     <div class="grid sm:grid-cols-2 gap-4">
                         <label class="flex flex-col gap-1 text-sm text-brand-800">
-                            Số tuần kiểm tra
-                            <input name="check_weeks" type="number" min="1" max="52" class="field num" required />
+                            {{ t("Số tuần kiểm tra\n", "Weeks to check\n") }}                            <input name="check_weeks" type="number" min="1" max="52" class="field num" required />
                             <span class="text-xs text-muted" id="hint-check"></span>
                         </label>
                         <label class="flex flex-col gap-1 text-sm text-brand-800">
-                            Số tuần đặt hàng
-                            <input name="order_weeks" type="number" min="1" max="52" class="field num" required />
+                            {{ t("Số tuần đặt hàng\n", "Weeks to order\n") }}                            <input name="order_weeks" type="number" min="1" max="52" class="field num" required />
                             <span class="text-xs text-muted" id="hint-order"></span>
                         </label>
                         <label class="flex flex-col gap-1 text-sm text-brand-800">
-                            Bắt đầu tính từ
+                            {{ t("Bắt đầu tính từ", "Start from") }}
                             <select name="start_offset" class="field">
-                                <option value="0">Tuần hiện tại (Wn) – như Apps Script</option>
-                                <option value="1">Tuần sau (Wn+1) – như slide</option>
+                                <option value="0">{{ t("Tuần hiện tại (Wn) – như Apps Script", "Current week (Wn)") }}</option>
+                                <option value="1">{{ t("Tuần sau (Wn+1) – như slide", "Next week (Wn+1)") }}</option>
                             </select>
                         </label>
                         <label class="flex flex-col gap-1 text-sm text-brand-800">
-                            “Hết hàng gấp” nếu hết trong
+                            {{ t("“Hết hàng gấp” nếu hết trong", "“Urgent” if stock runs out within") }}
                             <select name="urgent_weeks" class="field">
-                                <option value="0">Tuần đầu tiên</option>
-                                <option value="1">2 tuần đầu</option>
-                                <option value="3">4 tuần đầu</option>
-                                <option value="7">8 tuần đầu</option>
+                                <option value="0">{{ t("Tuần đầu tiên", "First week") }}</option>
+                                <option value="1">{{ t("2 tuần đầu<", "First 2 weeks<") }}/option>
+                                <option value="3">{{ t("4 tuần đầu<", "First 4 weeks<") }}/option>
+                                <option value="7">{{ t("8 tuần đầu<", "First 8 weeks<") }}/option>
                             </select>
                         </label>
                     </div>
                     <div class="rounded-xl bg-brand-50 p-4 text-sm" id="rule-effect" aria-live="polite">&nbsp;</div>
                     <p class="text-xs text-muted leading-relaxed">
-                        Cảnh báo khi luỹ kế forecast trong cửa sổ kiểm tra lớn hơn stock commit.
-                        To Buy = forecast trong cửa sổ đặt hàng − stock commit. Stock commit = tổng số lượng commit theo Item (sheet #Commit).
+                        {{ t("Cảnh báo khi luỹ kế forecast trong cửa sổ kiểm tra lớn hơn stock commit.", "An alert is raised when the cumulative forecast in the check window exceeds committed stock.") }}
+                        {{ t("To Buy = forecast trong cửa sổ đặt hàng − stock commit. Stock commit = tổng số lượng commit theo Item (sheet #Commit).", "To Buy = forecast in the order window − committed stock. Committed stock = total committed quantity per Item (#Commit sheet).") }}
                     </p>
                 </div>
 
                 <div class="panel p-5 space-y-5">
                     <div>
-                        <h2 class="text-lg font-bold text-brand-900">Lịch gửi email tự động</h2>
+                        <h2 class="text-lg font-bold text-brand-900">{{ t("Lịch gửi email tự động", "Automatic email schedule") }}</h2>
                         <p class="text-sm text-muted mt-1" id="schedule-next"></p>
                     </div>
                     <label class="inline-flex items-center gap-2 text-sm font-medium">
-                        <input name="is_active" type="checkbox" class="w-4 h-4" /> Bật gửi tự động
+                        <input name="is_active" type="checkbox" class="w-4 h-4" /> {{ t("Bật gửi tự động", "Enable automatic sending") }}
                     </label>
                     <div class="grid sm:grid-cols-3 gap-4">
                         <label class="flex flex-col gap-1 text-sm text-brand-800 sm:col-span-3">
-                            Tần suất
+                            {{ t("Tần suất", "Frequency") }}
                             <select name="schedule_mode" class="field">
-                                <option value="monthly_2nd_week">Tuần thứ 2 hàng tháng (theo SOP)</option>
-                                <option value="weekly">Hàng tuần</option>
+                                <option value="monthly_2nd_week">{{ t("Tuần thứ 2 hàng tháng (theo SOP)", "2nd week of every month (per SOP)") }}</option>
+                                <option value="weekly"{{ t(">Hàng tuần<", ">Weekly<") }}/option>
                             </select>
                         </label>
                         <label class="flex flex-col gap-1 text-sm text-brand-800 sm:col-span-2">
-                            Ngày
+                            {{ t("Ngày", "Day") }}
                             <select name="send_day" class="field">
-                                <option value="0">Thứ 2</option><option value="1">Thứ 3</option><option value="2">Thứ 4</option>
-                                <option value="3">Thứ 5</option><option value="4">Thứ 6</option><option value="5">Thứ 7</option>
-                                <option value="6">Chủ nhật</option>
+                                <option value="0"{{ t(">Thứ 2<", ">Monday<") }}/option><option value="1"{{ t(">Thứ 3<", ">Tuesday<") }}/option><option value="2"{{ t(">Thứ 4<", ">Wednesday<") }}/option>
+                                <option value="3"{{ t(">Thứ 5<", ">Thursday<") }}/option><option value="4"{{ t(">Thứ 6<", ">Friday<") }}/option><option value="5"{{ t(">Thứ 7<", ">Saturday<") }}/option>
+                                <option value="6"{{ t(">Chủ nhật<", ">Sunday<") }}/option>
                             </select>
                         </label>
                         <label class="flex flex-col gap-1 text-sm text-brand-800">
-                            Giờ
+                            {{ t("Giờ", "Time") }}
                             <input name="send_time" type="time" class="field" required />
                         </label>
                     </div>
                     <fieldset class="flex flex-wrap gap-5 text-sm">
-                        <legend class="text-brand-800 mb-2">Gửi cho</legend>
+                        <legend class="text-brand-800 mb-2">{{ t("Gửi cho", "Send to") }}</legend>
                         <label class="inline-flex items-center gap-2"><input name="send_to_ms" type="checkbox" class="w-4 h-4" /> MS (Merchandiser)</label>
                         <label class="inline-flex items-center gap-2"><input name="send_to_spl" type="checkbox" class="w-4 h-4" /> SPL (Decathlon)</label>
                     </fieldset>
                     <label class="flex flex-col gap-1 text-sm text-brand-800">
-                        CC (cách nhau bởi dấu phẩy)
+                        {{ t("CC (cách nhau bởi dấu phẩy)", "CC (comma-separated)") }}
                         <input name="cc_emails" type="text" class="field" placeholder="truongphong@hachiba.com.vn" />
                     </label>
                     <div class="flex items-center gap-3 border-t border-brand-100 pt-4">
-                        <button type="button" id="btn-save" class="btn btn-primary">Lưu cài đặt</button>
+                        <button type="button" id="btn-save" class="btn btn-primary">{{ t("Lưu cài đặt", "Save settings") }}</button>
                         <span id="save-result" class="text-sm" aria-live="polite"></span>
                     </div>
                 </div>
@@ -328,7 +330,10 @@
         const fmt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
         const $ = (id) => document.getElementById(id);
         const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-        const DAYS = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'];
+        const DAYS = [{{ t("'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'", "'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'") }}];
+
+        const SUMMARY = '{{ t("TỔNG HỢP", "SUMMARY") }}', UNASSIGNED = '{{ t("(Chưa gán)", "(Unassigned)") }}';
+        const personName = (r) => r.role === 'ALL' || r.name === 'TỔNG HỢP' ? SUMMARY : r.name === '(Chưa gán)' ? UNASSIGNED : r.name;
 
         const state = { data: null, selectedKey: null, previewKey: null, checked: new Set() };
         const params = new URLSearchParams(location.search);
@@ -371,7 +376,7 @@
             try {
                 const data = await api('/data' + (refresh ? '?refresh=true' : ''));
                 state.data = data;
-                showError(data.source.warning ? 'Lần đồng bộ gần nhất lỗi, đang hiển thị dữ liệu cũ: ' + data.source.warning : '');
+                showError(data.source.warning ? '{{ t("Lần đồng bộ gần nhất lỗi, đang hiển thị dữ liệu cũ: ", "The last sync failed, showing earlier data: ") }}' + data.source.warning : '');
                 renderAll();
             } catch (e) {
                 if (e.message !== '401') showError(e.message);
@@ -385,10 +390,10 @@
             const d = state.data;
             const w = d.window;
             $('context-line').textContent =
-                `Tuần ${d.current_week}: kiểm tra W${w.start} đến W${w.check_end}, đặt hàng đến W${w.order_end}`;
+                `{{ t("Tuần ${d.current_week}: kiểm tra W${w.start} đến W${w.check_end}, đặt hàng đến W${w.order_end}", "Week ${d.current_week}: checking W${w.start} to W${w.check_end}, ordering up to W${w.order_end}") }}`;
             const t = new Date(d.source.loaded_at);
-            $('sync-info').textContent = `Đồng bộ lúc ${t.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}, ${d.source.forecast_rows} dòng forecast, ${d.source.commit_rows} dòng commit`;
-            $('th-fc').textContent = `FC đến W${w.order_end}`;
+            $('sync-info').textContent = `{{ t("Đồng bộ lúc ${", "Synced at ${") }}t.toLocaleTimeString({{ t("'vi-VN'", "'en-GB'") }}, { hour: '2-digit', minute: '2-digit' })}, ${d.source.forecast_rows} {{ t("dòng forecast, ${", "forecast rows, ${") }}d.source.commit_rows} {{ t("dòng commit`", "commit rows`") }};
+            $('th-fc').textContent = `{{ t("FC đến W${w.order_end}", "FC to W${w.order_end}") }}`;
             fillSelect($('f-ms'), uniq([...d.alerts, ...d.covered].map(r => r.ms)), params.get('ms'));
             fillSelect($('f-spl'), uniq([...d.alerts, ...d.covered].map(r => r.spl)), params.get('spl'));
             if (params.get('q') && !$('f-q').value) $('f-q').value = params.get('q');
@@ -399,7 +404,7 @@
         const uniq = (arr) => [...new Set(arr.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi'));
         function fillSelect(sel, values, initial) {
             const cur = initial ?? sel.value;
-            sel.innerHTML = '<option value="">Tất cả</option>' + values.map(v => `<option>${esc(v)}</option>`).join('');
+            sel.innerHTML = '{{ t("<option value=\"\">Tất cả</option>", "<option value=\"\">All</option>") }}' + values.map(v => `<option>${esc(v)}</option>`).join('');
             sel.value = values.includes(cur) ? cur : '';
         }
 
@@ -432,16 +437,16 @@
             const isFiltered = alerts.length !== d.alerts.length;
             const buy = alerts.reduce((a, r) => a + r.to_buy, 0);
             const urgent = alerts.filter(r => r.urgent).length;
-            const urgentLabel = d.settings.urgent_weeks === 0 ? `ngay tuần ${d.window.start}` : `trong ${d.settings.urgent_weeks + 1} tuần đầu`;
+            const urgentLabel = d.settings.urgent_weeks === 0 ? `{{ t("ngay tuần ${d.window.start}", "in week ${d.window.start}") }}` : `{{ t("trong ${d.settings.urgent_weeks + 1} tuần đầu", "within the first ${d.settings.urgent_weeks + 1} weeks") }}`;
 
             $('k-items').textContent = fmt.format(alerts.length);
-            $('k-items-sub').textContent = isFiltered ? `trên tổng ${s.items_alerted} item · đang lọc` : `${s.imans_alerted} Iman bị ảnh hưởng`;
+            $('k-items-sub').textContent = isFiltered ? `{{ t("trên tổng ${s.items_alerted} item · đang lọc", "of ${s.items_alerted} items · filtered") }}` : `{{ t("${s.imans_alerted} Iman bị ảnh hưởng", "${s.imans_alerted} Imans affected") }}`;
             $('k-buy').textContent = fmt.format(buy);
-            $('k-buy-sub').textContent = isFiltered ? `trên tổng ${fmt.format(s.total_to_buy)} sp` : 'sản phẩm cần đặt thêm NPL';
+            $('k-buy-sub').textContent = isFiltered ? `{{ t("trên tổng ${fmt.format(s.total_to_buy)} sp", "of ${fmt.format(s.total_to_buy)} pcs") }}` : '{{ t("sản phẩm cần đặt thêm NPL", "pcs needing more materials") }}';
             $('k-urgent').textContent = fmt.format(urgent);
-            $('k-urgent-sub').textContent = `hết hàng ${urgentLabel}`;
+            $('k-urgent-sub').textContent = `{{ t("hết hàng ${urgentLabel}", "out of stock ${urgentLabel}") }}`;
             $('k-checked').textContent = fmt.format(s.items_checked);
-            $('k-checked-sub').textContent = `${fmt.format(s.items_checked - s.items_alerted)} item đủ commit`;
+            $('k-checked-sub').textContent = `${fmt.format(s.items_checked - s.items_alerted)} {{ t("item đủ commit", "items covered") }}`;
 
             const exportUrl = new URL(API + '/export.xlsx', location.origin);
             if ($('f-ms').value) exportUrl.searchParams.set('ms', $('f-ms').value);
@@ -449,11 +454,11 @@
             $('btn-export').href = exportUrl.pathname + exportUrl.search;
 
             $('table-caption').textContent = rows.length
-                ? `${rows.length} dòng, sắp xếp theo tuần hết hàng sớm nhất.`
-                : 'Không có dòng nào.';
+                ? `{{ t("${rows.length} dòng, sắp xếp theo tuần hết hàng sớm nhất.", "${rows.length} rows, earliest stock-out first.") }}`
+                : '{{ t("Không có dòng nào.", "No rows.") }}';
             const tbody = $('rows');
             if (!rows.length) {
-                tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-10 text-center text-muted">${d.alerts.length ? 'Không có item nào khớp bộ lọc.' : 'Tuần này không có item nào thiếu commit.'}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-10 text-center text-muted">${d.alerts.length ? '{{ t("Không có item nào khớp bộ lọc.", "No items match the filters.") }}' : '{{ t("Tuần này không có item nào thiếu commit.", "No items are short of commit this week.") }}'}</td></tr>`;
                 $('rows-foot').innerHTML = '';
                 renderDetail(null);
                 return;
@@ -461,8 +466,8 @@
             tbody.innerHTML = rows.map(r => {
                 const key = rowKey(r);
                 const so = r.status === 'ok'
-                    ? '<span class="text-emerald-700">Đủ hàng</span>'
-                    : `<span class="${r.urgent ? 'text-signal-700 font-semibold' : 'text-brand-800'}">${r.urgent ? '<span class="dot-signal" style="background:#e5322d" aria-hidden="true"></span>' : ''}W${esc(r.stockout_week)}${r.urgent ? '<span class="sr-only"> (gấp)</span>' : ''}</span>`;
+                    ? '<span class="text-emerald-700"{{ t(">Đủ hàng<", ">Covered<") }}/span>'
+                    : `<span class="${r.urgent ? 'text-signal-700 font-semibold' : 'text-brand-800'}">${r.urgent ? '<span class="dot-signal" style="background:#e5322d" aria-hidden="true"></span>' : ''}W${esc(r.stockout_week)}${r.urgent ? '<span class="sr-only">{{ t(" (gấp)", " (urgent)") }}</span>' : ''}</span>`;
                 return `<tr class="row-btn border-t border-brand-100 cursor-pointer" tabindex="0" data-key="${esc(key)}" aria-current="${key === state.selectedKey}">
                     <td class="px-4 py-2.5" title="${esc(r.item_name)}"><div class="font-semibold num whitespace-nowrap text-brand-900">${esc(r.item)} <span class="font-normal text-muted">Iman ${esc(r.iman)}</span></div><div class="text-xs text-muted truncate w-0 min-w-full">${esc(r.item_name)}</div></td>
                     <td class="px-3 py-2.5 whitespace-nowrap">${esc(r.size) || '<span class="text-brand-300">–</span>'}</td>
@@ -470,11 +475,11 @@
                     <td class="px-3 py-2.5 text-right num ${r.commit < 0 ? 'text-signal-700' : ''}">${fmt.format(r.commit)}</td>
                     <td class="px-3 py-2.5 whitespace-nowrap">${so}</td>
                     <td class="px-3 py-2.5 text-right num font-bold ${r.to_buy ? 'text-brand-700' : 'text-brand-300'}">${r.to_buy ? fmt.format(r.to_buy) : '–'}</td>
-                    <td class="px-3 py-2.5 whitespace-nowrap">${esc(r.ms) || '<span class="text-signal-700">Chưa gán</span>'}</td>
+                    <td class="px-3 py-2.5 whitespace-nowrap">${esc(r.ms) || '<span class="text-signal-700">{{ t("Chưa gán</span>", "Unassigned</span>") }}'}</td>
                     <td class="px-3 py-2.5 whitespace-nowrap">${esc(r.spl) || '<span class="text-brand-300">–</span>'}</td>
                 </tr>`;
             }).join('');
-            $('rows-foot').innerHTML = `<tr class="border-t border-brand-100"><td class="px-4 py-2.5" colspan="5">Tổng ${alerts.length} item cần đặt</td><td class="px-3 py-2.5 text-right num text-brand-700">${fmt.format(buy)}</td><td colspan="2"></td></tr>`;
+            $('rows-foot').innerHTML = `<tr class="border-t border-brand-100"><td class="px-4 py-2.5" colspan="5">{{ t("Tổng ${alerts.length} item cần đặt", "Total: ${alerts.length} items to order") }}</td><td class="px-3 py-2.5 text-right num text-brand-700">${fmt.format(buy)}</td><td colspan="2"></td></tr>`;
 
             if (!rows.some(r => rowKey(r) === state.selectedKey)) state.selectedKey = rowKey(rows[0]);
             markSelected();
@@ -524,29 +529,29 @@
         // ------------------------------------------------------------ detail + chart
         function renderDetail(r) {
             const box = $('detail');
-            if (!r) { box.innerHTML = '<p class="text-muted text-sm">Chọn một item để xem diễn biến luỹ kế forecast so với commit.</p>'; return; }
+            if (!r) { box.innerHTML = '<p class="text-muted text-sm">{{ t("Chọn một item để xem diễn biến luỹ kế forecast so với commit.", "Select an item to see its cumulative forecast against committed stock.") }}</p>'; return; }
             const w = state.data.window;
             const explain = r.status === 'ok'
-                ? `Luỹ kế forecast từ W${w.start} đến W${w.check_end} không vượt stock commit ${fmt.format(r.commit)}. Chưa cần đặt thêm.`
-                : `Luỹ kế forecast vượt stock commit ${fmt.format(r.commit)} ở <b>tuần ${esc(r.stockout_week)}</b>. Cần đặt thêm <b>${fmt.format(r.to_buy)}</b> = ${fmt.format(r.forecast_order)} forecast đến W${w.order_end} − ${r.commit < 0 ? '(' + fmt.format(r.commit) + ')' : fmt.format(r.commit)} commit.`;
+                ? `{{ t("Luỹ kế forecast từ W${w.start} đến W${w.check_end} không vượt stock commit ${fmt.format(r.commit)}. Chưa cần đặt thêm.", "Cumulative forecast from W${w.start} to W${w.check_end} stays within committed stock of ${fmt.format(r.commit)}. No extra order needed.") }}`
+                : `{{ t("Luỹ kế forecast vượt stock commit ${fmt.format(r.commit)} ở <b>tuần ${esc(r.stockout_week)}</b>. Cần đặt thêm <b>", "Cumulative forecast exceeds committed stock of ${fmt.format(r.commit)} in <b>week ${esc(r.stockout_week)}</b>. Order <b>") }}${fmt.format(r.to_buy)}{{ t("</b> = ${fmt.format(r.forecast_order)} forecast đến W${w.order_end} − ", "</b> more = ${fmt.format(r.forecast_order)} forecast to W${w.order_end} − ") }}${r.commit < 0 ? '(' + fmt.format(r.commit) + ')' : fmt.format(r.commit)} commit.`;
             box.innerHTML = `
                 <div class="text-sm text-muted num">Iman ${esc(r.iman)} · Model ${esc(r.model)} · Item ${esc(r.item)}</div>
                 <h2 class="mt-1 text-lg font-bold leading-snug text-brand-900">${esc(r.item_name)}</h2>
                 <div class="mt-1 text-sm text-brand-800">MS <b>${esc(r.ms) || '–'}</b> · SPL <b>${esc(r.spl) || '–'}</b>${r.size ? ` · Size <b>${esc(r.size)}</b>` : ''}</div>
                 <dl class="mt-4 grid grid-cols-2 gap-3 text-sm">
                     <div class="rounded-xl bg-brand-50 p-3"><dt class="text-muted">Stock commit</dt><dd class="text-xl font-bold num ${r.commit < 0 ? 'text-signal-700' : ''}">${fmt.format(r.commit)}</dd></div>
-                    <div class="rounded-xl bg-brand-50 p-3"><dt class="text-muted">Forecast đến W${esc(w.order_end)}</dt><dd class="text-xl font-bold num">${fmt.format(r.forecast_order)}</dd></div>
-                    <div class="rounded-xl ${r.status === 'ok' ? 'bg-emerald-50' : r.urgent ? 'bg-signal-50' : 'bg-brand-50'} p-3"><dt class="text-muted">Tuần hết hàng</dt><dd class="text-xl font-bold ${r.urgent ? 'text-signal-700' : ''}">${r.status === 'ok' ? 'Đủ hàng' : 'W' + esc(r.stockout_week)}</dd></div>
+                    <div class="rounded-xl bg-brand-50 p-3"><dt class="text-muted">{{ t("Forecast đến W${esc(w.order_end)}", "Forecast to W${esc(w.order_end)}") }}</dt><dd class="text-xl font-bold num">${fmt.format(r.forecast_order)}</dd></div>
+                    <div class="rounded-xl ${r.status === 'ok' ? 'bg-emerald-50' : r.urgent ? 'bg-signal-50' : 'bg-brand-50'} p-3"><dt class="text-muted">{{ t("Tuần hết hàng", "Stock-out week") }}</dt><dd class="text-xl font-bold ${r.urgent ? 'text-signal-700' : ''}">${r.status === 'ok' ? {{ t("'Đủ hàng'", "'Covered'") }} : 'W' + esc(r.stockout_week)}</dd></div>
                     <div class="rounded-xl bg-brand-600 p-3"><dt class="text-brand-100">To Buy</dt><dd class="text-xl font-bold num text-white">${fmt.format(r.to_buy || 0)}</dd></div>
                 </dl>
                 <p class="mt-4 text-sm text-brand-800 leading-relaxed">${explain}</p>
                 <figure class="mt-4">
                     ${chart(r, w)}
                     <figcaption class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-brand-800">
-                        <span><span class="inline-block w-3 h-0.5 bg-brand-600 align-middle mr-1"></span>Luỹ kế forecast</span>
-                        <span><span class="inline-block w-3 h-2 bg-brand-200 align-middle mr-1"></span>Forecast tuần</span>
+                        <span><span class="inline-block w-3 h-0.5 bg-brand-600 align-middle mr-1"></span>{{ t("Luỹ kế forecast<", "Cumulative forecast<") }}/span>
+                        <span><span class="inline-block w-3 h-2 bg-brand-200 align-middle mr-1"></span>{{ t("Forecast tuần<", "Weekly forecast<") }}/span>
                         <span><span class="inline-block w-3 border-t-2 border-dashed border-signal-600 align-middle mr-1"></span>Stock commit</span>
-                        <span><span class="inline-block w-3 h-2 bg-brand-50 border border-brand-100 align-middle mr-1"></span>Cửa sổ kiểm tra</span>
+                        <span><span class="inline-block w-3 h-2 bg-brand-50 border border-brand-100 align-middle mr-1"></span>{{ t("Cửa sổ kiểm tra", "Check window") }}</span>
                     </figcaption>
                 </figure>`;
         }
@@ -564,13 +569,13 @@
             const ticks = [minV, (minV + maxV) / 2, maxV];
             const so = r.stockout_index != null ? r.stockout_index - w.start_offset : -1;
             const labelEvery = Math.ceil(n / 6);
-            return `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="Luỹ kế forecast so với stock commit theo tuần">
+            return `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="{{ t("Luỹ kế forecast so với stock commit theo tuần", "Cumulative forecast against committed stock by week") }}">
                 <rect x="${pl}" y="${pt}" width="${checkEnd - pl}" height="${H - pt - pb}" fill="#eef0f9"/>
                 ${ticks.map(v => `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" stroke="#dde1f0"/><text x="${pl - 6}" y="${y(v) + 4}" text-anchor="end" font-size="10" fill="#5b6185">${fmt.format(v)}</text>`).join('')}
                 ${r.weekly.map((v, i) => v > 0 ? `<rect x="${x(i) - bw / 2}" y="${y(v)}" width="${bw}" height="${Math.max(0, y(0) - y(v))}" fill="#c3c8e8"><title>W${w.weeks[i]}: ${fmt.format(v)}</title></rect>` : '').join('')}
                 <line x1="${pl}" x2="${W - pr}" y1="${y(r.commit)}" y2="${y(r.commit)}" stroke="#e5322d" stroke-width="2" stroke-dasharray="6 4"/>
                 <polyline fill="none" stroke="#394191" stroke-width="2.5" points="${r.cumulative.map((v, i) => `${x(i)},${y(v)}`).join(' ')}"/>
-                ${so >= 0 ? `<line x1="${x(so)}" x2="${x(so)}" y1="${pt}" y2="${H - pb}" stroke="#e5322d" stroke-width="1" stroke-dasharray="2 3"/><circle cx="${x(so)}" cy="${y(r.cumulative[so])}" r="5" fill="#e5322d" stroke="#fff" stroke-width="2"/><text x="${Math.min(x(so) + 6, W - 60)}" y="${pt + 10}" font-size="11" fill="#c4231f" font-weight="700">Hết W${esc(r.stockout_week)}</text>` : ''}
+                ${so >= 0 ? `<line x1="${x(so)}" x2="${x(so)}" y1="${pt}" y2="${H - pb}" stroke="#e5322d" stroke-width="1" stroke-dasharray="2 3"/><circle cx="${x(so)}" cy="${y(r.cumulative[so])}" r="5" fill="#e5322d" stroke="#fff" stroke-width="2"/><text x="${Math.min(x(so) + 6, W - 60)}" y="${pt + 10}" font-size="11" fill="#c4231f" font-weight="700"{{ t(">Hết W${esc(r.stockout_week)}", ">Out W${esc(r.stockout_week)}") }}</text>` : ''}
                 ${w.weeks.map((lbl, i) => i % labelEvery === 0 ? `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#5b6185">${esc(lbl.split('-')[0])}</text>` : '').join('')}
             </svg>`;
         }
@@ -582,14 +587,14 @@
             state.checked = new Set(list.filter(r => r.email).map(rcptKey));
             $('rcpt-rows').innerHTML = list.length ? list.map(r => `
                 <tr class="border-t border-brand-100">
-                    <td class="py-2 pr-2"><input type="checkbox" class="rcpt w-4 h-4" data-k="${esc(rcptKey(r))}" ${r.email ? 'checked' : 'disabled'} aria-label="Chọn ${esc(r.name)}"/></td>
-                    <td class="py-2 pr-3"><span class="text-xs font-semibold px-2 py-0.5 rounded ${r.role === 'MS' ? 'bg-brand-600 text-white' : r.role === 'ALL' ? 'bg-brand-800 text-white' : 'bg-brand-50 text-brand-800 border border-brand-100'}">${r.role === 'ALL' ? 'Tổng' : r.role}</span></td>
-                    <td class="py-2 pr-3 font-medium">${esc(r.name)}</td>
-                    <td class="py-2 pr-3">${r.email ? esc(r.email) : '<span class="text-signal-700">Thiếu email trong sheet “Email”</span>'}</td>
+                    <td class="py-2 pr-2"><input type="checkbox" class="rcpt w-4 h-4" data-k="${esc(rcptKey(r))}" ${r.email ? 'checked' : 'disabled'} {{ t("aria-label=\"Chọn ${", "aria-label=\"Select ${") }}esc(r.name)}"/></td>
+                    <td class="py-2 pr-3"><span class="text-xs font-semibold px-2 py-0.5 rounded ${r.role === 'MS' ? 'bg-brand-600 text-white' : r.role === 'ALL' ? 'bg-brand-800 text-white' : 'bg-brand-50 text-brand-800 border border-brand-100'}">${r.role === 'ALL' ? '{{ t("Tổng", "Total") }}' : r.role}</span></td>
+                    <td class="py-2 pr-3 font-medium">${esc(personName(r))}</td>
+                    <td class="py-2 pr-3">${r.email ? esc(r.email) : '<span class="text-signal-700">{{ t("Thiếu email trong sheet “Email”", "No address in the “Email” sheet") }}</span>'}</td>
                     <td class="py-2 pr-3 text-right num">${r.rows}</td>
                     <td class="py-2 pr-3 text-right num">${fmt.format(r.to_buy)}</td>
-                    <td class="py-2"><button type="button" class="preview-btn text-brand-600 hover:underline" data-role="${r.role}" data-key="${esc(r.key)}" data-name="${esc(r.name)}">Xem</button></td>
-                </tr>`).join('') : '<tr><td colspan="7" class="py-4 text-muted">Không có item cảnh báo, không cần gửi email.</td></tr>';
+                    <td class="py-2"><button type="button" class="preview-btn text-brand-600 hover:underline" data-role="${r.role}" data-key="${esc(r.key)}" data-name="${esc(r.name)}">{{ t("Xem", "View") }}</button></td>
+                </tr>`).join('') : '<tr><td colspan="7" class="py-4 text-muted">{{ t("Không có item cảnh báo, không cần gửi email.", "No alerts, no email needed.") }}</td></tr>';
             updateSendButton();
             const first = list[0];
             if (first && !state.previewKey) preview(first.role, first.key, first.name);
@@ -599,7 +604,7 @@
             const locked = !state.data.real_send_enabled;
             $('send-locked').classList.toggle('hidden', !locked);
             $('btn-send').disabled = n === 0 || locked;
-            $('btn-send-label').textContent = n ? `Gửi email cho ${n} người` : 'Gửi email';
+            $('btn-send-label').textContent = n ? `{{ t("Gửi email cho ${n} người", "Send to ${n} recipients") }}` : '{{ t("Gửi email", "Send email") }}';
             const all = state.data.recipients.filter(r => r.email);
             $('rcpt-all').checked = all.length > 0 && n === all.length;
         }
@@ -621,15 +626,15 @@
         });
         function preview(role, key, name) {
             state.previewKey = `${role}|${key}`;
-            $('preview-name').textContent = `${role} · ${name}`;
-            $('preview').src = `/ms-tool/commit-forecast/email-preview?role=${encodeURIComponent(role)}&key=${encodeURIComponent(key)}`;
+            $('preview-name').textContent = `${role} · ${personName({ role, name })}`;
+            $('preview').src = `/ms-tool/commit-forecast/email-preview?role=${encodeURIComponent(role)}&key=${encodeURIComponent(key)}&lang={{ lang }}`;
         }
 
         let pendingSend = null;
         $('btn-send').addEventListener('click', () => {
             const targets = [...state.checked].map(k => { const [role, ...rest] = k.split('|'); return { role, key: rest.join('|') }; });
             pendingSend = { targets };
-            $('send-confirm-text').textContent = `Gửi email cảnh báo tuần ${state.data.current_week} cho ${targets.length} người nhận (dữ liệu sẽ được đồng bộ lại từ Google Sheet trước khi gửi)?`;
+            $('send-confirm-text').textContent = `{{ t("Gửi email cảnh báo tuần ${state.data.current_week} cho ${targets.length} người nhận (dữ liệu sẽ được đồng bộ lại từ Google Sheet trước khi gửi)?", "Send the week ${state.data.current_week} alert to ${targets.length} recipients? Data is synced again from Google Sheet first.") }}`;
             $('send-confirm').classList.remove('hidden');
             $('btn-send-yes').focus();
         });
@@ -637,16 +642,16 @@
         $('btn-send-yes').addEventListener('click', () => { $('send-confirm').classList.add('hidden'); doSend(pendingSend); });
         $('btn-test').addEventListener('click', () => {
             const email = $('test-email').value.trim();
-            if (!email || !$('test-email').checkValidity()) { $('send-result').innerHTML = '<span class="text-signal-700">Nhập email hợp lệ để gửi thử.</span>'; $('test-email').focus(); return; }
+            if (!email || !$('test-email').checkValidity()) { $('send-result').innerHTML = '<span class="text-signal-700">{{ t("Nhập email hợp lệ để gửi thử.", "Enter a valid email address for the test.") }}</span>'; $('test-email').focus(); return; }
             doSend({ test_email: email });
         });
         async function doSend(payload) {
-            $('send-result').textContent = 'Đang gửi…';
+            $('send-result').textContent = '{{ t("Đang gửi…", "Sending…") }}';
             ['btn-send', 'btn-test'].forEach(id => $(id).disabled = true);
             try {
                 const res = await api('/send', { method: 'POST', body: JSON.stringify(payload) });
-                const lines = res.results.map(r => `<li>${r.status === 'sent' ? '✓' : r.status === 'failed' ? '✗' : '–'} ${esc(r.role)} ${esc(r.name)} → ${esc(r.email || 'không có email')}${r.error ? ` <span class="text-signal-700">(${esc(r.error)})</span>` : ''}</li>`).join('');
-                $('send-result').innerHTML = `<p class="font-medium">Đã gửi ${res.sent}, lỗi ${res.failed}, bỏ qua ${res.skipped}.</p><ul class="mt-2 space-y-1">${lines}</ul>`;
+                const lines = res.results.map(r => `<li>${r.status === 'sent' ? '✓' : r.status === 'failed' ? '✗' : '–'} ${esc(r.role)} ${esc(personName(r))} → ${esc(r.email || '{{ t("không có email", "no address") }}')}${r.error ? ` <span class="text-signal-700">(${esc(r.error)})</span>` : ''}</li>`).join('');
+                $('send-result').innerHTML = `<p class="font-medium">{{ t("Đã gửi ${res.sent}, lỗi ${res.failed}, bỏ qua ${res.skipped}.", "Sent ${res.sent}, failed ${res.failed}, skipped ${res.skipped}.") }}</p><ul class="mt-2 space-y-1">${lines}</ul>`;
                 loadLog();
             } catch (e) {
                 $('send-result').innerHTML = `<span class="text-signal-700">${esc(e.message)}</span>`;
@@ -659,11 +664,11 @@
                 const logs = await api('/email-log');
                 if (!logs.length) return;
                 const badge = { sent: 'text-emerald-700', failed: 'text-signal-700', skipped: 'text-muted' };
-                const label = { sent: 'Đã gửi', failed: 'Lỗi', skipped: 'Bỏ qua' };
+                const label = { {{ t("sent: 'Đã gửi', failed: 'Lỗi', skipped: 'Bỏ qua'", "sent: 'Sent', failed: 'Failed', skipped: 'Skipped'") }} };
                 $('log-rows').innerHTML = logs.map(l => `<tr class="border-t border-brand-100">
                     <td class="py-2 pr-3 whitespace-nowrap">${esc((l.sent_at || '').replace('T', ' '))}</td>
                     <td class="py-2 pr-3">${esc(l.week)}</td>
-                    <td class="py-2 pr-3">${esc(l.role)} ${esc(l.name)}<div class="text-xs text-muted">${esc(l.email || '')}</div></td>
+                    <td class="py-2 pr-3">${esc(l.role)} ${esc(personName(l))}<div class="text-xs text-muted">${esc(l.email || '')}</div></td>
                     <td class="py-2 pr-3 text-right num">${l.rows}</td>
                     <td class="py-2 pr-3 ${badge[l.status] || ''}" title="${esc(l.error || '')}">${label[l.status] || esc(l.status)}</td>
                     <td class="py-2">${esc(l.by)}</td></tr>`).join('');
@@ -676,7 +681,7 @@
             form.check_weeks.value = s.check_weeks; form.order_weeks.value = s.order_weeks;
             form.start_offset.value = s.start_offset; form.urgent_weeks.value = String(s.urgent_weeks);
             if (![...form.urgent_weeks.options].some(o => o.value === String(s.urgent_weeks))) {
-                form.urgent_weeks.add(new Option(`${s.urgent_weeks + 1} tuần đầu`, s.urgent_weeks));
+                form.urgent_weeks.add(new Option(`{{ t("${s.urgent_weeks + 1} tuần đầu", "First ${s.urgent_weeks + 1} weeks") }}`, s.urgent_weeks));
                 form.urgent_weeks.value = String(s.urgent_weeks);
             }
             form.schedule_mode.value = s.schedule_mode; form.send_day.value = s.send_day; form.send_time.value = s.send_time;
@@ -691,9 +696,9 @@
             $('hint-order').textContent = o ? `${wk(off)} → ${wk(off + o - 1)}` : '';
         }
         function scheduleText(s) {
-            const last = s.last_sent_at ? ` Lần gửi gần nhất: ${s.last_sent_at.replace('T', ' ').slice(0, 16)}.` : '';
-            const when = s.schedule_mode === 'weekly' ? `${DAYS[s.send_day]} hàng tuần` : `${DAYS[s.send_day]} của tuần thứ 2 mỗi tháng`;
-            $('schedule-next').textContent = s.is_active ? `Đang bật: ${when} lúc ${s.send_time}.${last}` : `Đang tắt. Bật để tự động gửi vào ${when} lúc ${s.send_time}.${last}`;
+            const last = s.last_sent_at ? `{{ t(" Lần gửi gần nhất: ", " Last sent: ") }}${s.last_sent_at.replace('T', ' ').slice(0, 16)}.` : '';
+            const when = s.schedule_mode === 'weekly' ? `{{ t("${DAYS[s.send_day]} hàng tuần", "every ${DAYS[s.send_day]}") }}` : `{{ t("${DAYS[s.send_day]} của tuần thứ 2 mỗi tháng", "${DAYS[s.send_day]} of the 2nd week of each month") }}`;
+            $('schedule-next').textContent = s.is_active ? `{{ t("Đang bật: ${when} lúc ", "On: ${when} at ") }}${s.send_time}.${last}` : `{{ t("Đang tắt. Bật để tự động gửi vào ${when} lúc ", "Off. Turn on to send automatically on ${when} at ") }}${s.send_time}.${last}`;
         }
         let ruleTimer;
         async function previewRule() {
@@ -702,13 +707,13 @@
             ruleTimer = setTimeout(async () => {
                 const c = Number(form.check_weeks.value), o = Number(form.order_weeks.value), off = Number(form.start_offset.value);
                 const box = $('rule-effect');
-                if (!c || !o || o < c) { box.innerHTML = '<span class="text-signal-700">Số tuần đặt hàng phải lớn hơn hoặc bằng số tuần kiểm tra.</span>'; return; }
+                if (!c || !o || o < c) { box.innerHTML = '<span class="text-signal-700">{{ t("Số tuần đặt hàng phải lớn hơn hoặc bằng số tuần kiểm tra.", "Weeks to order must be at least the weeks to check.") }}</span>'; return; }
                 try {
                     const d = await api(`/data?check_weeks=${c}&order_weeks=${o}&start_offset=${off}`);
                     const cur = state.data.summary;
                     const same = d.summary.items_alerted === cur.items_alerted && d.summary.total_to_buy === cur.total_to_buy;
-                    box.innerHTML = `Với quy tắc này: <b>${d.summary.items_alerted}</b> item cảnh báo, To Buy <b>${fmt.format(d.summary.total_to_buy)}</b> (kiểm tra W${esc(d.window.start)} → W${esc(d.window.check_end)}, đặt đến W${esc(d.window.order_end)}).` +
-                        (same ? '' : ` <span class="text-muted">Hiện tại: ${cur.items_alerted} item, ${fmt.format(cur.total_to_buy)}.</span>`);
+                    box.innerHTML = `{{ t("Với quy tắc này: ", "With this rule: ") }}<b>${d.summary.items_alerted}{{ t("</b> item cảnh báo, To Buy ", "</b> items alerted, To Buy ") }}<b>${fmt.format(d.summary.total_to_buy)}</b> {{ t("(kiểm tra W${", "(checking W${") }}esc(d.window.start)} → W${esc(d.window.check_end)}{{ t(", đặt đến W${", ", ordering to W${") }}esc(d.window.order_end)}).` +
+                        (same ? '' : ` <span class="text-muted">{{ t("Hiện tại: ", "Current: ") }}${cur.items_alerted} item, ${fmt.format(cur.total_to_buy)}.</span>`);
                 } catch (e) { box.innerHTML = `<span class="text-signal-700">${esc(e.message)}</span>`; }
             }, 350);
         }
@@ -725,10 +730,10 @@
                 is_active: form.is_active.checked, send_to_ms: form.send_to_ms.checked, send_to_spl: form.send_to_spl.checked,
                 cc_emails: form.cc_emails.value.trim(),
             };
-            $('save-result').textContent = 'Đang lưu…';
+            $('save-result').textContent = '{{ t("Đang lưu…", "Saving…") }}';
             try {
                 await api('/settings', { method: 'POST', body: JSON.stringify(payload) });
-                $('save-result').innerHTML = '<span class="text-emerald-700">Đã lưu. Bảng cảnh báo đã cập nhật theo quy tắc mới.</span>';
+                $('save-result').innerHTML = '<span class="text-emerald-700">{{ t("Đã lưu. Bảng cảnh báo đã cập nhật theo quy tắc mới.", "Saved. The alert table now uses the new rule.") }}</span>';
                 await load(false);
             } catch (e) { $('save-result').innerHTML = `<span class="text-signal-700">${esc(e.message)}</span>`; }
         });

@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="vi">
-<head><meta charset="utf-8"><title>Vượt Commit - Week {{ current_week }}</title></head>
+<html lang="{{ lang }}">
+<head><meta charset="utf-8"><title>{{ t("Vượt Commit", "Over Commit") }} - Week {{ current_week }}</title></head>
 <body style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#000000;">
   {% if is_summary %}
-  <p>Xin chào chị,<br>Vui lòng xem danh sách TỔNG HỢP các ITEM vượt Commit - Forecast (Week {{ current_week }}, {{ total_rows }} dòng) dưới đây:</p>
+  <p>{{ t("Xin chào chị,<br>Vui lòng xem danh sách TỔNG HỢP các ITEM vượt Commit - Forecast (Week ", "Hello,<br>Please find below the SUMMARY list of items where forecast exceeds commit (Week ") }}{{ current_week }}, {{ total_rows }}{{ t(" dòng) dưới đây:", " rows):") }}</p>
   {% if table|length < total_rows %}
-  <p><i>Bảng dưới chỉ hiển thị {{ table|length }}/{{ total_rows }} dòng đầu, vui lòng xem đầy đủ tại file Excel đính kèm.</i></p>
+  <p><i>{{ t("Bảng dưới chỉ hiển thị ", "The table shows only the first ") }}{{ table|length }}/{{ total_rows }}{{ t(" dòng đầu, vui lòng xem đầy đủ tại file Excel đính kèm.", " rows; see the attached Excel file for the full list.") }}</i></p>
   {% endif %}
   {% else %}
-  <p>Xin chào anh/chị,<br>Vui lòng xem danh sách các ITEM vượt Commit - Forecast dưới đây:</p>
+  <p>{{ t("Xin chào anh/chị,<br>Vui lòng xem danh sách các ITEM vượt Commit - Forecast dưới đây:", "Hello,<br>Please find below the list of items where forecast exceeds commit:") }}</p>
   {% endif %}
   <table border="1" cellpadding="5" cellspacing="0" style="border-collapse:collapse;font-family:Arial;font-size:13px;">
     <tr style="background-color:#394191;color:#ffffff;">{% for h in headers %}<th>{{ h }}</th>{% endfor %}</tr>
@@ -16,7 +16,7 @@
     <tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>
     {% endfor %}
   </table>
-  <p>Danh sách đầy đủ có trong file Excel đính kèm.{% if link %} Xem trên MS Tool: <a href="{{ link }}">Click here</a>{% endif %}</p>
+  <p>{{ t("Danh sách đầy đủ có trong file Excel đính kèm.", "The full list is in the attached Excel file.") }}{% if link %} {{ t("Xem trên MS Tool: ", "View in MS Tool: ") }}<a href="{{ link }}">Click here</a>{% endif %}</p>
   <p>Best regards,<br>M29 Team</p>
 </body>
 </html>

@@ -12,6 +12,7 @@ from urllib.parse import quote
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from sqlalchemy.orm import Session
 
+from ms_tool.i18n import translator
 from ms_tool.models import CommitForecastEmailLog, CommitForecastSetting
 
 from . import sheets
@@ -236,7 +237,9 @@ def _table(rows: list[AlertRow], columns: list[tuple[str, str]]) -> list[list]:
     return [[value(getattr(r, attr)) for _, attr in columns] for r in rows]
 
 
-def build_email_html(role: str, name: str, rows: list[AlertRow], current_week: str, window: dict) -> str:
+def build_email_html(role: str, name: str, rows: list[AlertRow], current_week: str, window: dict,
+                     lang: str = "vi") -> str:
+    """Email body. Sent emails are always Vietnamese; ``lang="en"`` is only used by the on-screen preview."""
     base = app_base_url()
     # SPL are external (Decathlon) and have no account in the app: they only get the attached file.
     link = None
@@ -247,6 +250,7 @@ def build_email_html(role: str, name: str, rows: list[AlertRow], current_week: s
     return _email_env.get_template("ms_tool/email_commit_forecast.html").render(
         is_summary=role == SUMMARY_ROLE, headers=[h for h, _ in columns], table=_table(shown, columns),
         total_rows=len(rows), current_week=current_week, link=link,
+        lang=lang, t=translator(lang),
     )
 
 

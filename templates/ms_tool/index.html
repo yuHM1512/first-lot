@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="{{ lang }}">
 
 <head>
     <meta charset="utf-8" />
@@ -17,7 +17,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/static/ms-tool.css?v=3" />
+    <link rel="stylesheet" href="/static/ms-tool.css?v=4" />
 </head>
 
 <body class="min-h-screen ms-ui">
@@ -25,12 +25,13 @@
         <div class="max-w-6xl mx-auto px-6 py-3 flex items-center justify-between gap-4">
             <a href="/" class="flex items-center gap-3 text-sm font-medium text-brand-800 hover:text-brand-600">
                 <img src="/static/Logo.png" alt="HACHIBA" width="54" height="40" class="h-10 w-auto" />
-                <span>Công cụ số PKDXNK</span>
+                <span>{{ t("Công cụ số PKDXNK", "Import-Export digital tools") }}</span>
             </a>
             <div class="flex items-center gap-4 text-sm">
+                {% include "ms_tool/_lang_switch.html" %}
                 <span class="font-semibold text-brand-900">{{ user.name }}</span>
                 <span class="text-muted hidden sm:inline">{{ user.department or '' }}</span>
-                <a href="/logout" class="text-signal-700 hover:underline">Thoát</a>
+                <a href="/logout" class="text-signal-700 hover:underline">{{ t("Thoát", "Sign out") }}</a>
             </div>
         </div>
     </header>
@@ -38,7 +39,7 @@
     <main class="max-w-6xl mx-auto px-6 py-12">
         <h1 class="text-4xl md:text-5xl font-black tracking-tight text-brand-900" style="text-wrap: balance">MS Tool</h1>
         <p class="mt-3 text-muted max-w-2xl text-lg">
-            Công cụ cho Merchandiser. Mỗi module thay một việc đang làm tay trên Google Sheet.
+            {{ t("Công cụ cho Merchandiser. Mỗi module thay một việc đang làm tay trên Google Sheet.", "Tools for Merchandisers. Each module replaces a task done by hand in Google Sheets.") }}
         </p>
 
         <div class="mt-10 grid gap-6 md:grid-cols-2">
@@ -47,35 +48,34 @@
                     <span class="material-symbols-outlined !text-4xl" aria-hidden="true">notifications_active</span>
                     <div>
                         <h2 class="text-2xl font-bold">Commit vs Forecast</h2>
-                        <p class="text-sm text-brand-100">Cảnh báo đặt nguyên phụ liệu theo forecast</p>
+                        <p class="text-sm text-brand-100">{{ t("Cảnh báo đặt nguyên phụ liệu theo forecast", "Material order alerts based on forecast") }}</p>
                     </div>
                 </div>
                 <div class="p-7 flex flex-col gap-5 grow">
                     <p class="text-brand-800 leading-relaxed">
-                        So sánh forecast DPCP với stock commit từng item, tính số lượng cần đặt thêm, chỉ ra tuần hết
-                        hàng và gửi email cho MS và SPL theo lịch.
+                        {{ t("So sánh forecast DPCP với stock commit từng item, tính số lượng cần đặt thêm, chỉ ra tuần hết\n                        hàng và gửi email cho MS và SPL theo lịch.", "Compares the DPCP forecast with committed stock for each item, calculates how much more to order, shows the stock-out week and emails MS and SPL on schedule.") }}
                     </p>
                     <dl class="grid grid-cols-3 gap-3 text-sm">
                         <div class="panel-tint p-3">
-                            <dt class="text-muted">Kiểm tra</dt>
-                            <dd class="font-semibold text-brand-900">{{ settings.check_weeks }} tuần</dd>
+                            <dt class="text-muted">{{ t("Kiểm tra", "Checks") }}</dt>
+                            <dd class="font-semibold text-brand-900">{{ settings.check_weeks }} {{ t("tuần", "weeks") }}</dd>
                         </div>
                         <div class="panel-tint p-3">
-                            <dt class="text-muted">Đặt hàng cho</dt>
-                            <dd class="font-semibold text-brand-900">{{ settings.order_weeks }} tuần</dd>
+                            <dt class="text-muted">{{ t("Đặt hàng cho", "Orders for") }}</dt>
+                            <dd class="font-semibold text-brand-900">{{ settings.order_weeks }} {{ t("tuần", "weeks") }}</dd>
                         </div>
                         <div class="panel-tint p-3">
-                            <dt class="text-muted">Nguồn</dt>
+                            <dt class="text-muted">{{ t("Nguồn", "Source") }}</dt>
                             <dd class="font-semibold text-brand-900">Google Sheet</dd>
                         </div>
                     </dl>
-                    <span class="mt-auto font-semibold text-brand-600">Mở module</span>
+                    <span class="mt-auto font-semibold text-brand-600">{{ t("Mở module", "Open module") }}</span>
                 </div>
             </a>
 
             <div class="rounded-2xl border-2 border-dashed border-brand-100 p-7 flex flex-col justify-center">
-                <h2 class="text-xl font-semibold text-brand-800">Module tiếp theo</h2>
-                <p class="mt-2 text-muted">Gửi đề xuất cho M29 Digital Team để bổ sung công cụ mới vào MS Tool.</p>
+                <h2 class="text-xl font-semibold text-brand-800">{{ t("Module tiếp theo", "Next module") }}</h2>
+                <p class="mt-2 text-muted">{{ t("Gửi đề xuất cho M29 Digital Team để bổ sung công cụ mới vào MS Tool.", "Send suggestions to the M29 Digital Team to add new tools to MS Tool.") }}</p>
             </div>
         </div>
     </main>
