@@ -1329,6 +1329,14 @@ async def email_preview(request: Request, cpt_supplier: str = None, db: Session 
         "md_email": md_email
     })
 
+# ---------------------------------------------------------------- MS Tool (Commit vs Forecast)
+from ms_tool.router import build_router as build_ms_tool_router, start_scheduler as start_cf_scheduler, \
+    stop_scheduler as stop_cf_scheduler
+
+app.include_router(build_ms_tool_router(get_current_user))
+app.on_event("startup")(start_cf_scheduler)
+app.on_event("shutdown")(stop_cf_scheduler)
+
 if __name__ == "__main__":
     import uvicorn
     host = os.getenv("HOST", "0.0.0.0")

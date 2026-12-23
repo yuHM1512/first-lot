@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MS Tool · PKDXNK</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/figma-vibe.css" />
+    <style>
+        body { font-family: 'Roboto', sans-serif; }
+        .tool-card { transition: transform .25s ease, box-shadow .25s ease; }
+        .tool-card:hover { transform: translateY(-4px); }
+        .tool-card:focus-visible { outline: 3px solid #f97316; outline-offset: 4px; }
+        @media (prefers-reduced-motion: reduce) { .tool-card, .tool-card:hover { transition: none; transform: none; } }
+    </style>
+</head>
+
+<body class="min-h-screen figma-ui">
+    <header class="max-w-6xl mx-auto px-6 pt-8 flex items-center justify-between gap-4">
+        <a href="/" class="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-slate-900">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_back</span>
+            Trang chủ
+        </a>
+        <div class="flex items-center gap-3 text-sm">
+            <span class="font-semibold text-slate-800">{{ user.name }}</span>
+            <span class="text-slate-400">{{ user.department or '' }}</span>
+            <a href="/logout" class="text-red-600 hover:underline">Thoát</a>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-6 py-12">
+        <h1 class="text-4xl md:text-5xl font-black tracking-tight text-slate-900">MS Tool</h1>
+        <p class="mt-3 text-slate-600 max-w-2xl text-lg">
+            Công cụ cho Merchandiser. Mỗi module tự động hoá một việc đang làm tay trên Google Sheet.
+        </p>
+
+        <div class="mt-10 grid gap-6 md:grid-cols-2">
+            <a href="/ms-tool/commit-forecast/"
+                class="tool-card glass-card rounded-3xl p-8 flex flex-col gap-5 focus:outline-none">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-2xl bg-orange-500 text-white flex items-center justify-center shadow-lg shadow-orange-200">
+                        <span class="material-symbols-outlined !text-3xl" aria-hidden="true">notifications_active</span>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900">Commit vs Forecast</h2>
+                        <p class="text-sm text-slate-500">Cảnh báo đặt nguyên phụ liệu theo forecast</p>
+                    </div>
+                </div>
+                <p class="text-slate-600 leading-relaxed">
+                    So sánh forecast DPCP với stock commit từng item, tính số lượng cần đặt thêm, chỉ ra tuần hết hàng
+                    và gửi email cho MS và SPL theo lịch.
+                </p>
+                <dl class="grid grid-cols-3 gap-3 text-sm">
+                    <div class="rounded-xl bg-slate-50 p-3">
+                        <dt class="text-slate-500">Kiểm tra</dt>
+                        <dd class="font-semibold text-slate-900">{{ settings.check_weeks }} tuần</dd>
+                    </div>
+                    <div class="rounded-xl bg-slate-50 p-3">
+                        <dt class="text-slate-500">Đặt hàng cho</dt>
+                        <dd class="font-semibold text-slate-900">{{ settings.order_weeks }} tuần</dd>
+                    </div>
+                    <div class="rounded-xl bg-slate-50 p-3">
+                        <dt class="text-slate-500">Nguồn</dt>
+                        <dd class="font-semibold text-slate-900">Google Sheet</dd>
+                    </div>
+                </dl>
+                <span class="inline-flex items-center gap-1 font-semibold text-orange-600">
+                    Mở module
+                    <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
+                </span>
+            </a>
+
+            <div class="rounded-3xl border-2 border-dashed border-slate-200 p-8 flex flex-col justify-center text-slate-500">
+                <h2 class="text-xl font-semibold text-slate-700">Module tiếp theo</h2>
+                <p class="mt-2">Gửi đề xuất cho M29 Digital Team để bổ sung công cụ mới vào MS Tool.</p>
+            </div>
+        </div>
+    </main>
+</body>
+
+</html>
