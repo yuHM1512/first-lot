@@ -4,47 +4,39 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Commit vs Forecast · MS Tool</title>
+    <meta name="theme-color" content="#ffffff" />
+    <title>Commit vs Forecast | MS Tool</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet" />
+    <script>
+        tailwind.config = { theme: { extend: { colors: {
+            brand: { 50: '#eef0f9', 100: '#dde1f2', 200: '#c3c8e8', 300: '#9aa2d6', 500: '#4b54a6', 600: '#394191', 700: '#2e3577', 800: '#232a5e', 900: '#1b2048' },
+            muted: '#5b6185',
+            signal: { 50: '#fdecec', 100: '#fbd5d4', 600: '#e5322d', 700: '#c4231f' },
+        } } } };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/static/figma-vibe.css" />
-    <style>
-        body { font-family: 'Roboto', sans-serif; touch-action: manipulation; }
-        @media (min-width: 768px) { html { scroll-padding-top: 8.5rem; } }
-        .num { font-variant-numeric: tabular-nums; }
-        .tab[aria-selected="true"], .tab[aria-selected="true"]:hover { background: #0f172a !important; color: #fff !important; border-color: #0f172a !important; }
-        .row-btn[aria-current="true"] { background: #eff6ff; box-shadow: inset 4px 0 0 #2563eb; }
-        .row-btn:focus-visible, button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
-            outline: 3px solid #2563eb; outline-offset: 2px;
-        }
-        .skeleton { background: linear-gradient(90deg, #eef2f7 25%, #f8fafc 50%, #eef2f7 75%); background-size: 200% 100%; animation: sk 1.2s infinite; }
-        @keyframes sk { to { background-position: -200% 0; } }
-        @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } * { scroll-behavior: auto !important; } }
-        .field { border: 1px solid #cbd5e1; border-radius: .75rem; padding: .55rem .75rem; background: #fff; font-size: .95rem; }
-        .btn { display: inline-flex; align-items: center; gap: .4rem; border-radius: .75rem; padding: .55rem 1rem; font-weight: 600; font-size: .9rem; }
-        .btn-primary { background: #2563eb; color: #fff; }
-        .btn-primary:hover { background: #1d4ed8; }
-        .btn-ghost { background: #fff; border: 1px solid #cbd5e1; color: #0f172a; }
-        .btn-ghost:hover { background: #f8fafc; }
-        .btn:disabled { opacity: .5; cursor: not-allowed; }
-    </style>
+    <link rel="stylesheet" href="/static/ms-tool.css?v=2" />
 </head>
 
-<body class="min-h-screen figma-ui text-slate-900">
+<body class="min-h-screen ms-ui">
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 btn btn-primary">Bỏ qua tới nội dung</a>
     <!-- Top bar -->
-    <header class="border-b border-slate-200/70 bg-white/80 backdrop-blur md:sticky md:top-0 z-30">
-        <div class="max-w-[1400px] mx-auto px-4 md:px-6 py-3 flex flex-wrap items-center gap-x-6 gap-y-2">
-            <a href="/ms-tool/" class="inline-flex items-center gap-1 text-sm text-slate-600 hover:text-slate-900">
-                <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_back</span> MS Tool
+    <header class="ms-header md:sticky md:top-0 z-30">
+        <div class="max-w-[1400px] mx-auto px-4 md:px-6 pt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <a href="/" class="shrink-0" aria-label="Trang chủ PKDXNK">
+                <img src="/static/Logo.png" alt="HACHIBA" width="54" height="40" class="h-10 w-auto" />
             </a>
-            <div class="flex-1 min-w-[260px]">
-                <h1 class="text-xl font-bold leading-tight">Commit vs Forecast</h1>
-                <p id="context-line" class="text-sm text-slate-500" aria-live="polite">Đang tải dữ liệu từ Google Sheet…</p>
+            <div class="flex-1 min-w-[240px]">
+                <nav aria-label="Đường dẫn" class="text-sm text-brand-500">
+                    <a href="/ms-tool/" class="hover:text-brand-700 hover:underline">MS Tool</a>
+                    <span aria-hidden="true">/</span>
+                </nav>
+                <h1 class="text-xl font-bold leading-tight text-brand-900">Commit vs Forecast</h1>
             </div>
             <div class="flex items-center gap-2">
-                <span id="sync-info" class="text-xs text-slate-500 hidden md:inline"></span>
+                <span id="sync-info" class="text-xs text-brand-500 hidden lg:inline"></span>
                 <a href="{{ sheet_url }}" target="_blank" rel="noopener" class="btn btn-ghost" aria-label="Mở Google Sheet nguồn">
                     <span class="material-symbols-outlined text-lg" aria-hidden="true">table_view</span>
                     <span class="hidden sm:inline">Google Sheet</span>
@@ -54,100 +46,109 @@
                 </button>
             </div>
         </div>
-        <nav class="max-w-[1400px] mx-auto px-4 md:px-6 pb-3 flex gap-2" role="tablist" aria-label="Chế độ xem">
-            <button class="tab btn btn-ghost" role="tab" id="tab-alerts" aria-controls="panel-alerts" aria-selected="true" data-tab="alerts">Cảnh báo</button>
-            <button class="tab btn btn-ghost" role="tab" id="tab-email" aria-controls="panel-email" aria-selected="false" data-tab="email">Email &amp; lịch gửi</button>
-            <button class="tab btn btn-ghost" role="tab" id="tab-rules" aria-controls="panel-rules" aria-selected="false" data-tab="rules">Quy tắc</button>
-        </nav>
+        <div class="max-w-[1400px] mx-auto px-4 md:px-6 flex flex-wrap items-end justify-between gap-x-6">
+            <nav class="flex gap-6" role="tablist" aria-label="Chế độ xem">
+                <button class="tab" role="tab" id="tab-alerts" aria-controls="panel-alerts" aria-selected="true" data-tab="alerts">Cảnh báo</button>
+                <button class="tab" role="tab" id="tab-email" aria-controls="panel-email" aria-selected="false" data-tab="email">Email &amp; lịch gửi</button>
+                <button class="tab" role="tab" id="tab-rules" aria-controls="panel-rules" aria-selected="false" data-tab="rules">Quy tắc</button>
+            </nav>
+            <p id="context-line" class="text-sm text-brand-700 pb-2" aria-live="polite">Đang tải dữ liệu từ Google Sheet…</p>
+        </div>
     </header>
 
     <div id="error-box" class="hidden max-w-[1400px] mx-auto mt-4 px-4 md:px-6">
-        <div class="rounded-xl border border-red-200 bg-red-50 text-red-800 p-4 text-sm" role="alert"></div>
+        <div class="rounded-xl border border-signal-100 bg-signal-50 text-signal-700 p-4 text-sm" role="alert"></div>
     </div>
 
     <main id="main" class="max-w-[1400px] mx-auto px-4 md:px-6 py-6">
         <!-- ============================================================ ALERTS -->
         <section id="panel-alerts" role="tabpanel" aria-labelledby="tab-alerts">
-            <!-- Summary -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="summary">
-                <div class="glass-card rounded-2xl p-4">
-                    <div class="text-sm text-slate-500">Item cần đặt thêm</div>
-                    <div class="mt-1 text-3xl font-black num" id="k-items">–</div>
-                    <div class="text-xs text-slate-500 mt-1" id="k-items-sub">&nbsp;</div>
+            <!-- Summary band -->
+            <div class="kpi-band grid grid-cols-2 lg:grid-cols-4" id="summary">
+                <div class="kpi p-5">
+                    <div class="kpi-label text-sm">Item cần đặt thêm</div>
+                    <div class="mt-1 text-4xl font-black num" id="k-items">–</div>
+                    <div class="kpi-sub text-xs mt-1" id="k-items-sub">&nbsp;</div>
                 </div>
-                <div class="glass-card rounded-2xl p-4">
-                    <div class="text-sm text-slate-500">Tổng số lượng To Buy</div>
-                    <div class="mt-1 text-3xl font-black num text-orange-600" id="k-buy">–</div>
-                    <div class="text-xs text-slate-500 mt-1" id="k-buy-sub">&nbsp;</div>
+                <div class="kpi p-5">
+                    <div class="kpi-label text-sm">Tổng số lượng To Buy</div>
+                    <div class="mt-1 text-4xl font-black num" id="k-buy">–</div>
+                    <div class="kpi-sub text-xs mt-1" id="k-buy-sub">&nbsp;</div>
                 </div>
-                <div class="glass-card rounded-2xl p-4">
-                    <div class="text-sm text-slate-500">Hết hàng gấp</div>
-                    <div class="mt-1 text-3xl font-black num text-red-600" id="k-urgent">–</div>
-                    <div class="text-xs text-slate-500 mt-1" id="k-urgent-sub">&nbsp;</div>
+                <div class="kpi p-5">
+                    <div class="kpi-label text-sm"><span class="dot-signal" aria-hidden="true"></span>Hết hàng gấp</div>
+                    <div class="mt-1 text-4xl font-black num" id="k-urgent">–</div>
+                    <div class="kpi-sub text-xs mt-1" id="k-urgent-sub">&nbsp;</div>
                 </div>
-                <div class="glass-card rounded-2xl p-4">
-                    <div class="text-sm text-slate-500">Item đã kiểm tra</div>
-                    <div class="mt-1 text-3xl font-black num" id="k-checked">–</div>
-                    <div class="text-xs text-slate-500 mt-1" id="k-checked-sub">&nbsp;</div>
+                <div class="kpi p-5">
+                    <div class="kpi-label text-sm">Item đã kiểm tra</div>
+                    <div class="mt-1 text-4xl font-black num" id="k-checked">–</div>
+                    <div class="kpi-sub text-xs mt-1" id="k-checked-sub">&nbsp;</div>
                 </div>
             </div>
 
             <!-- Filters -->
             <form id="filters" class="mt-5 flex flex-wrap items-end gap-3" onsubmit="return false">
-                <label class="flex flex-col text-sm text-slate-600 gap-1 grow sm:grow-0">
+                <label class="flex flex-col text-sm text-brand-800 gap-1 grow sm:grow-0">
                     Tìm kiếm
                     <input id="f-q" type="search" class="field w-full sm:w-64" placeholder="Iman, Model, Item, tên hàng…" autocomplete="off" />
                 </label>
-                <label class="flex flex-col text-sm text-slate-600 gap-1">
+                <label class="flex flex-col text-sm text-brand-800 gap-1">
                     MS
                     <select id="f-ms" class="field"><option value="">Tất cả</option></select>
                 </label>
-                <label class="flex flex-col text-sm text-slate-600 gap-1">
+                <label class="flex flex-col text-sm text-brand-800 gap-1">
                     SPL
                     <select id="f-spl" class="field"><option value="">Tất cả</option></select>
                 </label>
-                <label class="inline-flex items-center gap-2 text-sm text-slate-700 h-10">
-                    <input id="f-urgent" type="checkbox" class="w-4 h-4 accent-red-600" /> Chỉ hết hàng gấp
+                <label class="inline-flex items-center gap-2 text-sm text-brand-800 h-10">
+                    <input id="f-urgent" type="checkbox" class="w-4 h-4" /> Chỉ hết hàng gấp
                 </label>
-                <label class="inline-flex items-center gap-2 text-sm text-slate-700 h-10">
-                    <input id="f-covered" type="checkbox" class="w-4 h-4 accent-blue-600" /> Hiện cả item đủ hàng
+                <label class="inline-flex items-center gap-2 text-sm text-brand-800 h-10">
+                    <input id="f-covered" type="checkbox" class="w-4 h-4" /> Hiện cả item đủ hàng
                 </label>
                 <div class="ml-auto flex gap-2">
                     <button type="button" id="btn-reset" class="btn btn-ghost">Bỏ lọc</button>
                     <a id="btn-export" class="btn btn-ghost" href="/api/ms-tool/commit-forecast/export.xlsx">
-                        <span class="material-symbols-outlined text-lg" aria-hidden="true">download</span> Excel
+                        <span class="material-symbols-outlined text-lg" aria-hidden="true">download</span> Xuất Excel
                     </a>
                 </div>
             </form>
 
             <div class="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_440px] items-start">
                 <!-- Table -->
-                <div class="glass-card rounded-2xl overflow-hidden">
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-sm" aria-describedby="table-caption">
-                            <caption id="table-caption" class="text-left px-4 py-3 text-slate-500 border-b border-slate-100"></caption>
-                            <thead class="bg-slate-50 text-slate-600 text-left whitespace-nowrap">
+                <div class="panel overflow-hidden">
+                    <div class="px-4 py-3 text-sm text-brand-700 border-b border-brand-100 flex flex-wrap justify-between gap-x-4">
+                        <p id="table-caption">&nbsp;</p>
+                        <p id="scroll-hint" class="text-muted" hidden>Kéo thanh cuộn bên dưới để xem cột bên phải</p>
+                    </div>
+                    <div id="scroll-top" class="scroll-top" aria-hidden="true"><div></div></div>
+                    <div id="table-scroll" class="table-scroll">
+                        <table class="data-table w-full text-sm" aria-describedby="table-caption">
+                            <thead class="text-left whitespace-nowrap">
                                 <tr>
-                                    <th scope="col" class="px-4 py-2 font-medium">Iman · Item</th>
-                                    <th scope="col" class="px-3 py-2 font-medium">Size</th>
-                                    <th scope="col" class="px-3 py-2 font-medium text-right" id="th-fc">Forecast</th>
-                                    <th scope="col" class="px-3 py-2 font-medium text-right">Commit</th>
-                                    <th scope="col" class="px-3 py-2 font-medium">Hết hàng</th>
-                                    <th scope="col" class="px-3 py-2 font-medium text-right">To Buy</th>
-                                    <th scope="col" class="px-3 py-2 font-medium">MS · SPL</th>
+                                    <th scope="col" class="px-4 py-2.5 font-medium">Item</th>
+                                    <th scope="col" class="px-3 py-2.5 font-medium">Size</th>
+                                    <th scope="col" class="px-3 py-2.5 font-medium text-right" id="th-fc">Forecast</th>
+                                    <th scope="col" class="px-3 py-2.5 font-medium text-right">Commit</th>
+                                    <th scope="col" class="px-3 py-2.5 font-medium">Hết hàng</th>
+                                    <th scope="col" class="px-3 py-2.5 font-medium text-right">To Buy</th>
+                                    <th scope="col" class="px-3 py-2.5 font-medium">MS</th>
+                                    <th scope="col" class="px-3 py-2.5 font-medium">SPL</th>
                                 </tr>
                             </thead>
                             <tbody id="rows">
-                                <tr><td colspan="7" class="p-4"><div class="skeleton h-40 rounded-xl"></div></td></tr>
+                                <tr><td colspan="8" class="p-4"><div class="skeleton h-40 rounded-xl"></div></td></tr>
                             </tbody>
-                            <tfoot id="rows-foot" class="bg-slate-50 font-semibold"></tfoot>
+                            <tfoot id="rows-foot" class="bg-brand-50 font-semibold text-brand-900"></tfoot>
                         </table>
                     </div>
                 </div>
 
+
                 <!-- Detail -->
-                <aside id="detail" class="glass-card rounded-2xl p-5 lg:sticky lg:top-32" aria-live="polite">
-                    <p class="text-slate-500 text-sm">Chọn một item để xem diễn biến luỹ kế forecast so với commit.</p>
+                <aside id="detail" class="panel p-5 lg:sticky lg:top-32" aria-live="polite">
+                    <p class="text-muted text-sm">Chọn một item để xem diễn biến luỹ kế forecast so với commit.</p>
                 </aside>
             </div>
         </section>
@@ -156,14 +157,14 @@
         <section id="panel-email" role="tabpanel" aria-labelledby="tab-email" hidden>
             <div class="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start">
                 <div class="space-y-5">
-                    <div class="glass-card rounded-2xl p-5">
+                    <div class="panel p-5">
                         <div class="flex flex-wrap items-baseline justify-between gap-2">
-                            <h2 class="text-lg font-bold">Người nhận tuần này</h2>
-                            <p class="text-sm text-slate-500">Mỗi MS và SPL nhận đúng các item của mình. Email lấy từ sheet “Email”.</p>
+                            <h2 class="text-lg font-bold text-brand-900">Người nhận tuần này</h2>
+                            <p class="text-sm text-muted">Mỗi MS và SPL nhận đúng các item của mình. Email lấy từ sheet “Email”.</p>
                         </div>
                         <div class="mt-4 overflow-x-auto">
                             <table class="w-full text-sm">
-                                <thead class="text-left text-slate-500">
+                                <thead class="text-left text-muted">
                                     <tr>
                                         <th class="py-2 pr-2 w-8"><input type="checkbox" id="rcpt-all" class="w-4 h-4" aria-label="Chọn tất cả người nhận" /></th>
                                         <th class="py-2 pr-3 font-medium">Vai trò</th>
@@ -177,18 +178,18 @@
                                 <tbody id="rcpt-rows"></tbody>
                             </table>
                         </div>
-                        <div class="mt-5 flex flex-wrap items-end gap-3 border-t border-slate-100 pt-4">
+                        <div class="mt-5 flex flex-wrap items-end gap-3 border-t border-brand-100 pt-4">
                             <button type="button" id="btn-send" class="btn btn-primary" disabled>
                                 <span class="material-symbols-outlined text-lg" aria-hidden="true">send</span>
                                 <span id="btn-send-label">Gửi email</span>
                             </button>
-                            <label class="flex flex-col text-sm text-slate-600 gap-1">
+                            <label class="flex flex-col text-sm text-brand-800 gap-1">
                                 Gửi thử tất cả về một địa chỉ
                                 <input id="test-email" type="email" name="test_email" autocomplete="email" spellcheck="false" class="field w-72" placeholder="ten@hachiba.com.vn…" value="{{ user.email or '' }}" />
                             </label>
                             <button type="button" id="btn-test" class="btn btn-ghost">Gửi thử</button>
                         </div>
-                        <div id="send-confirm" class="hidden mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm">
+                        <div id="send-confirm" class="hidden mt-4 rounded-xl border border-brand-200 bg-brand-50 p-4 text-sm">
                             <p id="send-confirm-text"></p>
                             <div class="mt-3 flex gap-2">
                                 <button type="button" id="btn-send-yes" class="btn btn-primary">Xác nhận gửi</button>
@@ -198,11 +199,11 @@
                         <div id="send-result" class="mt-4 text-sm" aria-live="polite"></div>
                     </div>
 
-                    <div class="glass-card rounded-2xl p-5">
-                        <h2 class="text-lg font-bold">Lịch sử gửi</h2>
+                    <div class="panel p-5">
+                        <h2 class="text-lg font-bold text-brand-900">Lịch sử gửi</h2>
                         <div class="mt-3 overflow-x-auto">
                             <table class="w-full text-sm">
-                                <thead class="text-left text-slate-500">
+                                <thead class="text-left text-muted">
                                     <tr>
                                         <th class="py-2 pr-3 font-medium">Thời gian</th>
                                         <th class="py-2 pr-3 font-medium">Tuần</th>
@@ -212,18 +213,18 @@
                                         <th class="py-2 font-medium">Bởi</th>
                                     </tr>
                                 </thead>
-                                <tbody id="log-rows"><tr><td colspan="6" class="py-3 text-slate-500">Chưa có email nào được gửi.</td></tr></tbody>
+                                <tbody id="log-rows"><tr><td colspan="6" class="py-3 text-muted">Chưa có email nào được gửi.</td></tr></tbody>
                             </table>
                         </div>
                     </div>
                 </div>
 
-                <div class="glass-card rounded-2xl p-5 xl:sticky xl:top-36">
+                <div class="panel p-5 xl:sticky xl:top-36">
                     <div class="flex items-baseline justify-between gap-2">
-                        <h2 class="text-lg font-bold">Xem trước email</h2>
-                        <span id="preview-name" class="text-sm text-slate-500"></span>
+                        <h2 class="text-lg font-bold text-brand-900">Xem trước email</h2>
+                        <span id="preview-name" class="text-sm text-muted"></span>
                     </div>
-                    <iframe id="preview" title="Xem trước email" class="mt-3 w-full h-[640px] rounded-xl border border-slate-200 bg-white"></iframe>
+                    <iframe id="preview" title="Xem trước email" class="mt-3 w-full h-[640px] rounded-xl border border-brand-100 bg-white"></iframe>
                 </div>
             </div>
         </section>
@@ -231,30 +232,30 @@
         <!-- ============================================================ RULES -->
         <section id="panel-rules" role="tabpanel" aria-labelledby="tab-rules" hidden>
             <form id="rules-form" class="grid gap-5 lg:grid-cols-2 items-start" onsubmit="return false">
-                <div class="glass-card rounded-2xl p-5 space-y-5">
+                <div class="panel p-5 space-y-5">
                     <div>
-                        <h2 class="text-lg font-bold">Quy tắc cảnh báo</h2>
-                        <p class="text-sm text-slate-500 mt-1">Kết quả bên dưới cập nhật ngay khi đổi số tuần, trước khi lưu.</p>
+                        <h2 class="text-lg font-bold text-brand-900">Quy tắc cảnh báo</h2>
+                        <p class="text-sm text-muted mt-1">Kết quả bên dưới cập nhật ngay khi đổi số tuần, trước khi lưu.</p>
                     </div>
                     <div class="grid sm:grid-cols-2 gap-4">
-                        <label class="flex flex-col gap-1 text-sm text-slate-700">
+                        <label class="flex flex-col gap-1 text-sm text-brand-800">
                             Số tuần kiểm tra
                             <input name="check_weeks" type="number" min="1" max="52" class="field num" required />
-                            <span class="text-xs text-slate-500" id="hint-check"></span>
+                            <span class="text-xs text-muted" id="hint-check"></span>
                         </label>
-                        <label class="flex flex-col gap-1 text-sm text-slate-700">
+                        <label class="flex flex-col gap-1 text-sm text-brand-800">
                             Số tuần đặt hàng
                             <input name="order_weeks" type="number" min="1" max="52" class="field num" required />
-                            <span class="text-xs text-slate-500" id="hint-order"></span>
+                            <span class="text-xs text-muted" id="hint-order"></span>
                         </label>
-                        <label class="flex flex-col gap-1 text-sm text-slate-700">
+                        <label class="flex flex-col gap-1 text-sm text-brand-800">
                             Bắt đầu tính từ
                             <select name="start_offset" class="field">
                                 <option value="0">Tuần hiện tại (Wn) – như Apps Script</option>
                                 <option value="1">Tuần sau (Wn+1) – như slide</option>
                             </select>
                         </label>
-                        <label class="flex flex-col gap-1 text-sm text-slate-700">
+                        <label class="flex flex-col gap-1 text-sm text-brand-800">
                             “Hết hàng gấp” nếu hết trong
                             <select name="urgent_weeks" class="field">
                                 <option value="0">Tuần đầu tiên</option>
@@ -264,30 +265,30 @@
                             </select>
                         </label>
                     </div>
-                    <div class="rounded-xl bg-slate-50 p-4 text-sm" id="rule-effect" aria-live="polite">&nbsp;</div>
-                    <p class="text-xs text-slate-500 leading-relaxed">
+                    <div class="rounded-xl bg-brand-50 p-4 text-sm" id="rule-effect" aria-live="polite">&nbsp;</div>
+                    <p class="text-xs text-muted leading-relaxed">
                         Cảnh báo khi luỹ kế forecast trong cửa sổ kiểm tra lớn hơn stock commit.
                         To Buy = forecast trong cửa sổ đặt hàng − stock commit. Stock commit = tổng số lượng commit theo Item (sheet #Commit).
                     </p>
                 </div>
 
-                <div class="glass-card rounded-2xl p-5 space-y-5">
+                <div class="panel p-5 space-y-5">
                     <div>
-                        <h2 class="text-lg font-bold">Lịch gửi email tự động</h2>
-                        <p class="text-sm text-slate-500 mt-1" id="schedule-next"></p>
+                        <h2 class="text-lg font-bold text-brand-900">Lịch gửi email tự động</h2>
+                        <p class="text-sm text-muted mt-1" id="schedule-next"></p>
                     </div>
                     <label class="inline-flex items-center gap-2 text-sm font-medium">
-                        <input name="is_active" type="checkbox" class="w-4 h-4 accent-blue-600" /> Bật gửi tự động
+                        <input name="is_active" type="checkbox" class="w-4 h-4" /> Bật gửi tự động
                     </label>
                     <div class="grid sm:grid-cols-3 gap-4">
-                        <label class="flex flex-col gap-1 text-sm text-slate-700 sm:col-span-3">
+                        <label class="flex flex-col gap-1 text-sm text-brand-800 sm:col-span-3">
                             Tần suất
                             <select name="schedule_mode" class="field">
                                 <option value="monthly_2nd_week">Tuần thứ 2 hàng tháng (theo SOP)</option>
                                 <option value="weekly">Hàng tuần</option>
                             </select>
                         </label>
-                        <label class="flex flex-col gap-1 text-sm text-slate-700 sm:col-span-2">
+                        <label class="flex flex-col gap-1 text-sm text-brand-800 sm:col-span-2">
                             Ngày
                             <select name="send_day" class="field">
                                 <option value="0">Thứ 2</option><option value="1">Thứ 3</option><option value="2">Thứ 4</option>
@@ -295,21 +296,21 @@
                                 <option value="6">Chủ nhật</option>
                             </select>
                         </label>
-                        <label class="flex flex-col gap-1 text-sm text-slate-700">
+                        <label class="flex flex-col gap-1 text-sm text-brand-800">
                             Giờ
                             <input name="send_time" type="time" class="field" required />
                         </label>
                     </div>
                     <fieldset class="flex flex-wrap gap-5 text-sm">
-                        <legend class="text-slate-700 mb-2">Gửi cho</legend>
-                        <label class="inline-flex items-center gap-2"><input name="send_to_ms" type="checkbox" class="w-4 h-4 accent-blue-600" /> MS (Merchandiser)</label>
-                        <label class="inline-flex items-center gap-2"><input name="send_to_spl" type="checkbox" class="w-4 h-4 accent-blue-600" /> SPL (Decathlon)</label>
+                        <legend class="text-brand-800 mb-2">Gửi cho</legend>
+                        <label class="inline-flex items-center gap-2"><input name="send_to_ms" type="checkbox" class="w-4 h-4" /> MS (Merchandiser)</label>
+                        <label class="inline-flex items-center gap-2"><input name="send_to_spl" type="checkbox" class="w-4 h-4" /> SPL (Decathlon)</label>
                     </fieldset>
-                    <label class="flex flex-col gap-1 text-sm text-slate-700">
+                    <label class="flex flex-col gap-1 text-sm text-brand-800">
                         CC (cách nhau bởi dấu phẩy)
                         <input name="cc_emails" type="text" class="field" placeholder="truongphong@hachiba.com.vn" />
                     </label>
-                    <div class="flex items-center gap-3 border-t border-slate-100 pt-4">
+                    <div class="flex items-center gap-3 border-t border-brand-100 pt-4">
                         <button type="button" id="btn-save" class="btn btn-primary">Lưu cài đặt</button>
                         <span id="save-result" class="text-sm" aria-live="polite"></span>
                     </div>
@@ -381,9 +382,9 @@
             const d = state.data;
             const w = d.window;
             $('context-line').textContent =
-                `Tuần ${d.current_week} · kiểm tra W${w.start} → W${w.check_end} · đặt hàng đến W${w.order_end}`;
+                `Tuần ${d.current_week}: kiểm tra W${w.start} đến W${w.check_end}, đặt hàng đến W${w.order_end}`;
             const t = new Date(d.source.loaded_at);
-            $('sync-info').textContent = `Đồng bộ lúc ${t.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })} · ${d.source.forecast_rows} dòng FC · ${d.source.commit_rows} dòng commit`;
+            $('sync-info').textContent = `Đồng bộ lúc ${t.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}, ${d.source.forecast_rows} dòng forecast, ${d.source.commit_rows} dòng commit`;
             $('th-fc').textContent = `FC đến W${w.order_end}`;
             fillSelect($('f-ms'), uniq([...d.alerts, ...d.covered].map(r => r.ms)), params.get('ms'));
             fillSelect($('f-spl'), uniq([...d.alerts, ...d.covered].map(r => r.spl)), params.get('spl'));
@@ -445,11 +446,11 @@
             $('btn-export').href = exportUrl.pathname + exportUrl.search;
 
             $('table-caption').textContent = rows.length
-                ? `${rows.length} dòng · sắp xếp theo tuần hết hàng sớm nhất`
-                : '';
+                ? `${rows.length} dòng, sắp xếp theo tuần hết hàng sớm nhất.`
+                : 'Không có dòng nào.';
             const tbody = $('rows');
             if (!rows.length) {
-                tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-10 text-center text-slate-500">${d.alerts.length ? 'Không có item nào khớp bộ lọc.' : 'Tuần này không có item nào thiếu commit.'}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-10 text-center text-muted">${d.alerts.length ? 'Không có item nào khớp bộ lọc.' : 'Tuần này không có item nào thiếu commit.'}</td></tr>`;
                 $('rows-foot').innerHTML = '';
                 renderDetail(null);
                 return;
@@ -458,22 +459,24 @@
                 const key = rowKey(r);
                 const so = r.status === 'ok'
                     ? '<span class="text-emerald-700">Đủ hàng</span>'
-                    : `<span class="${r.urgent ? 'text-red-700 font-semibold' : 'text-amber-800'}">${r.urgent ? '● ' : ''}W${esc(r.stockout_week)}</span>`;
-                return `<tr class="row-btn border-t border-slate-100 cursor-pointer hover:bg-slate-50" tabindex="0" data-key="${esc(key)}" aria-current="${key === state.selectedKey}">
-                    <td class="px-4 py-2.5"><div class="font-medium num">${esc(r.iman)} · ${esc(r.item)}</div><div class="text-xs text-slate-500 truncate max-w-[280px]" title="${esc(r.item_name)}">${esc(r.item_name)}</div></td>
-                    <td class="px-3 py-2.5 whitespace-nowrap">${esc(r.size) || '<span class="text-slate-400">–</span>'}</td>
+                    : `<span class="${r.urgent ? 'text-signal-700 font-semibold' : 'text-brand-800'}">${r.urgent ? '<span class="dot-signal" style="background:#e5322d" aria-hidden="true"></span>' : ''}W${esc(r.stockout_week)}${r.urgent ? '<span class="sr-only"> (gấp)</span>' : ''}</span>`;
+                return `<tr class="row-btn border-t border-brand-100 cursor-pointer" tabindex="0" data-key="${esc(key)}" aria-current="${key === state.selectedKey}">
+                    <td class="px-4 py-2.5"><div class="font-semibold num text-brand-900">${esc(r.item)} <span class="font-normal text-muted">Iman ${esc(r.iman)}</span></div><div class="text-xs text-muted truncate max-w-[300px]" title="${esc(r.item_name)}">${esc(r.item_name)}</div></td>
+                    <td class="px-3 py-2.5 whitespace-nowrap">${esc(r.size) || '<span class="text-brand-300">–</span>'}</td>
                     <td class="px-3 py-2.5 text-right num">${fmt.format(r.forecast_order)}</td>
-                    <td class="px-3 py-2.5 text-right num ${r.commit < 0 ? 'text-red-700' : ''}">${fmt.format(r.commit)}</td>
+                    <td class="px-3 py-2.5 text-right num ${r.commit < 0 ? 'text-signal-700' : ''}">${fmt.format(r.commit)}</td>
                     <td class="px-3 py-2.5 whitespace-nowrap">${so}</td>
-                    <td class="px-3 py-2.5 text-right num font-bold ${r.to_buy ? 'text-orange-700' : 'text-slate-400'}">${r.to_buy ? fmt.format(r.to_buy) : '–'}</td>
-                    <td class="px-3 py-2.5 whitespace-nowrap">${esc(r.ms) || '<span class="text-red-600">chưa gán</span>'} <span class="text-slate-400">·</span> ${esc(r.spl) || '–'}</td>
+                    <td class="px-3 py-2.5 text-right num font-bold ${r.to_buy ? 'text-brand-700' : 'text-brand-300'}">${r.to_buy ? fmt.format(r.to_buy) : '–'}</td>
+                    <td class="px-3 py-2.5 whitespace-nowrap">${esc(r.ms) || '<span class="text-signal-700">Chưa gán</span>'}</td>
+                    <td class="px-3 py-2.5 whitespace-nowrap">${esc(r.spl) || '<span class="text-brand-300">–</span>'}</td>
                 </tr>`;
             }).join('');
-            $('rows-foot').innerHTML = `<tr class="border-t border-slate-200"><td class="px-4 py-2.5" colspan="5">Tổng ${alerts.length} item cần đặt</td><td class="px-3 py-2.5 text-right num text-orange-700">${fmt.format(buy)}</td><td></td></tr>`;
+            $('rows-foot').innerHTML = `<tr class="border-t border-brand-100"><td class="px-4 py-2.5" colspan="5">Tổng ${alerts.length} item cần đặt</td><td class="px-3 py-2.5 text-right num text-brand-700">${fmt.format(buy)}</td><td colspan="2"></td></tr>`;
 
             if (!rows.some(r => rowKey(r) === state.selectedKey)) state.selectedKey = rowKey(rows[0]);
             markSelected();
             renderDetail(rows.find(r => rowKey(r) === state.selectedKey));
+            sizeTopScroll();
         }
 
         function markSelected() {
@@ -501,32 +504,46 @@
             $('f-urgent').checked = false; $('f-covered').checked = false; renderAlerts();
         });
 
+        // ------------------------------------------------------------ top scrollbar (mirrors the table's horizontal scroll)
+        const scrollTop = $('scroll-top'), tableScroll = $('table-scroll');
+        function sizeTopScroll() {
+            const table = tableScroll.querySelector('table');
+            scrollTop.firstElementChild.style.width = table.scrollWidth + 'px';
+            const overflow = table.scrollWidth > tableScroll.clientWidth + 1;
+            scrollTop.hidden = !overflow;
+            $('scroll-hint').hidden = !overflow;
+            scrollTop.scrollLeft = tableScroll.scrollLeft;
+        }
+        scrollTop.addEventListener('scroll', () => { if (tableScroll.scrollLeft !== scrollTop.scrollLeft) tableScroll.scrollLeft = scrollTop.scrollLeft; });
+        tableScroll.addEventListener('scroll', () => { if (scrollTop.scrollLeft !== tableScroll.scrollLeft) scrollTop.scrollLeft = tableScroll.scrollLeft; });
+        new ResizeObserver(sizeTopScroll).observe(tableScroll);
+
         // ------------------------------------------------------------ detail + chart
         function renderDetail(r) {
             const box = $('detail');
-            if (!r) { box.innerHTML = '<p class="text-slate-500 text-sm">Chọn một item để xem diễn biến luỹ kế forecast so với commit.</p>'; return; }
+            if (!r) { box.innerHTML = '<p class="text-muted text-sm">Chọn một item để xem diễn biến luỹ kế forecast so với commit.</p>'; return; }
             const w = state.data.window;
             const explain = r.status === 'ok'
                 ? `Luỹ kế forecast từ W${w.start} đến W${w.check_end} không vượt stock commit ${fmt.format(r.commit)}. Chưa cần đặt thêm.`
                 : `Luỹ kế forecast vượt stock commit ${fmt.format(r.commit)} ở <b>tuần ${esc(r.stockout_week)}</b>. Cần đặt thêm <b>${fmt.format(r.to_buy)}</b> = ${fmt.format(r.forecast_order)} forecast đến W${w.order_end} − ${r.commit < 0 ? '(' + fmt.format(r.commit) + ')' : fmt.format(r.commit)} commit.`;
             box.innerHTML = `
-                <div class="text-sm text-slate-500 num">Iman ${esc(r.iman)} · Model ${esc(r.model)} · Item ${esc(r.item)}</div>
-                <h2 class="mt-1 text-lg font-bold leading-snug">${esc(r.item_name)}</h2>
-                <div class="mt-1 text-sm text-slate-600">MS <b>${esc(r.ms) || '–'}</b> · SPL <b>${esc(r.spl) || '–'}</b>${r.size ? ` · Size <b>${esc(r.size)}</b>` : ''}</div>
+                <div class="text-sm text-muted num">Iman ${esc(r.iman)} · Model ${esc(r.model)} · Item ${esc(r.item)}</div>
+                <h2 class="mt-1 text-lg font-bold leading-snug text-brand-900">${esc(r.item_name)}</h2>
+                <div class="mt-1 text-sm text-brand-800">MS <b>${esc(r.ms) || '–'}</b> · SPL <b>${esc(r.spl) || '–'}</b>${r.size ? ` · Size <b>${esc(r.size)}</b>` : ''}</div>
                 <dl class="mt-4 grid grid-cols-2 gap-3 text-sm">
-                    <div class="rounded-xl bg-slate-50 p-3"><dt class="text-slate-500">Stock commit</dt><dd class="text-xl font-bold num ${r.commit < 0 ? 'text-red-700' : ''}">${fmt.format(r.commit)}</dd></div>
-                    <div class="rounded-xl bg-slate-50 p-3"><dt class="text-slate-500">Forecast đến W${esc(w.order_end)}</dt><dd class="text-xl font-bold num">${fmt.format(r.forecast_order)}</dd></div>
-                    <div class="rounded-xl ${r.status === 'ok' ? 'bg-emerald-50' : 'bg-amber-50'} p-3"><dt class="text-slate-500">Tuần hết hàng</dt><dd class="text-xl font-bold">${r.status === 'ok' ? 'Đủ hàng' : 'W' + esc(r.stockout_week)}</dd></div>
-                    <div class="rounded-xl bg-orange-50 p-3"><dt class="text-slate-500">To Buy</dt><dd class="text-xl font-bold num text-orange-700">${fmt.format(r.to_buy || 0)}</dd></div>
+                    <div class="rounded-xl bg-brand-50 p-3"><dt class="text-muted">Stock commit</dt><dd class="text-xl font-bold num ${r.commit < 0 ? 'text-signal-700' : ''}">${fmt.format(r.commit)}</dd></div>
+                    <div class="rounded-xl bg-brand-50 p-3"><dt class="text-muted">Forecast đến W${esc(w.order_end)}</dt><dd class="text-xl font-bold num">${fmt.format(r.forecast_order)}</dd></div>
+                    <div class="rounded-xl ${r.status === 'ok' ? 'bg-emerald-50' : r.urgent ? 'bg-signal-50' : 'bg-brand-50'} p-3"><dt class="text-muted">Tuần hết hàng</dt><dd class="text-xl font-bold ${r.urgent ? 'text-signal-700' : ''}">${r.status === 'ok' ? 'Đủ hàng' : 'W' + esc(r.stockout_week)}</dd></div>
+                    <div class="rounded-xl bg-brand-600 p-3"><dt class="text-brand-100">To Buy</dt><dd class="text-xl font-bold num text-white">${fmt.format(r.to_buy || 0)}</dd></div>
                 </dl>
-                <p class="mt-4 text-sm text-slate-700 leading-relaxed">${explain}</p>
+                <p class="mt-4 text-sm text-brand-800 leading-relaxed">${explain}</p>
                 <figure class="mt-4">
                     ${chart(r, w)}
-                    <figcaption class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
-                        <span><span class="inline-block w-3 h-0.5 bg-blue-600 align-middle mr-1"></span>Luỹ kế forecast</span>
-                        <span><span class="inline-block w-3 h-2 bg-slate-300 align-middle mr-1"></span>Forecast tuần</span>
-                        <span><span class="inline-block w-3 border-t-2 border-dashed border-orange-500 align-middle mr-1"></span>Stock commit</span>
-                        <span><span class="inline-block w-3 h-2 bg-blue-100 align-middle mr-1"></span>Cửa sổ kiểm tra</span>
+                    <figcaption class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-brand-800">
+                        <span><span class="inline-block w-3 h-0.5 bg-brand-600 align-middle mr-1"></span>Luỹ kế forecast</span>
+                        <span><span class="inline-block w-3 h-2 bg-brand-200 align-middle mr-1"></span>Forecast tuần</span>
+                        <span><span class="inline-block w-3 border-t-2 border-dashed border-signal-600 align-middle mr-1"></span>Stock commit</span>
+                        <span><span class="inline-block w-3 h-2 bg-brand-50 border border-brand-100 align-middle mr-1"></span>Cửa sổ kiểm tra</span>
                     </figcaption>
                 </figure>`;
         }
@@ -545,13 +562,13 @@
             const so = r.stockout_index != null ? r.stockout_index - w.start_offset : -1;
             const labelEvery = Math.ceil(n / 6);
             return `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="Luỹ kế forecast so với stock commit theo tuần">
-                <rect x="${pl}" y="${pt}" width="${checkEnd - pl}" height="${H - pt - pb}" fill="#dbeafe" opacity=".55"/>
-                ${ticks.map(v => `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" stroke="#e2e8f0"/><text x="${pl - 6}" y="${y(v) + 4}" text-anchor="end" font-size="10" fill="#64748b">${fmt.format(v)}</text>`).join('')}
-                ${r.weekly.map((v, i) => v > 0 ? `<rect x="${x(i) - bw / 2}" y="${y(v)}" width="${bw}" height="${Math.max(0, y(0) - y(v))}" fill="#cbd5e1"><title>W${w.weeks[i]}: ${fmt.format(v)}</title></rect>` : '').join('')}
-                <line x1="${pl}" x2="${W - pr}" y1="${y(r.commit)}" y2="${y(r.commit)}" stroke="#f97316" stroke-width="2" stroke-dasharray="6 4"/>
-                <polyline fill="none" stroke="#2563eb" stroke-width="2.5" points="${r.cumulative.map((v, i) => `${x(i)},${y(v)}`).join(' ')}"/>
-                ${so >= 0 ? `<line x1="${x(so)}" x2="${x(so)}" y1="${pt}" y2="${H - pb}" stroke="#dc2626" stroke-width="1.5"/><circle cx="${x(so)}" cy="${y(r.cumulative[so])}" r="4.5" fill="#dc2626"/><text x="${Math.min(x(so) + 6, W - 60)}" y="${pt + 10}" font-size="11" fill="#b91c1c" font-weight="600">Hết W${esc(r.stockout_week)}</text>` : ''}
-                ${w.weeks.map((lbl, i) => i % labelEvery === 0 ? `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#64748b">${esc(lbl.split('-')[0])}</text>` : '').join('')}
+                <rect x="${pl}" y="${pt}" width="${checkEnd - pl}" height="${H - pt - pb}" fill="#eef0f9"/>
+                ${ticks.map(v => `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" stroke="#dde1f0"/><text x="${pl - 6}" y="${y(v) + 4}" text-anchor="end" font-size="10" fill="#5b6185">${fmt.format(v)}</text>`).join('')}
+                ${r.weekly.map((v, i) => v > 0 ? `<rect x="${x(i) - bw / 2}" y="${y(v)}" width="${bw}" height="${Math.max(0, y(0) - y(v))}" fill="#c3c8e8"><title>W${w.weeks[i]}: ${fmt.format(v)}</title></rect>` : '').join('')}
+                <line x1="${pl}" x2="${W - pr}" y1="${y(r.commit)}" y2="${y(r.commit)}" stroke="#e5322d" stroke-width="2" stroke-dasharray="6 4"/>
+                <polyline fill="none" stroke="#394191" stroke-width="2.5" points="${r.cumulative.map((v, i) => `${x(i)},${y(v)}`).join(' ')}"/>
+                ${so >= 0 ? `<line x1="${x(so)}" x2="${x(so)}" y1="${pt}" y2="${H - pb}" stroke="#e5322d" stroke-width="1" stroke-dasharray="2 3"/><circle cx="${x(so)}" cy="${y(r.cumulative[so])}" r="5" fill="#e5322d" stroke="#fff" stroke-width="2"/><text x="${Math.min(x(so) + 6, W - 60)}" y="${pt + 10}" font-size="11" fill="#c4231f" font-weight="700">Hết W${esc(r.stockout_week)}</text>` : ''}
+                ${w.weeks.map((lbl, i) => i % labelEvery === 0 ? `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#5b6185">${esc(lbl.split('-')[0])}</text>` : '').join('')}
             </svg>`;
         }
 
@@ -561,15 +578,15 @@
             const list = state.data.recipients;
             state.checked = new Set(list.filter(r => r.email).map(rcptKey));
             $('rcpt-rows').innerHTML = list.length ? list.map(r => `
-                <tr class="border-t border-slate-100">
+                <tr class="border-t border-brand-100">
                     <td class="py-2 pr-2"><input type="checkbox" class="rcpt w-4 h-4" data-k="${esc(rcptKey(r))}" ${r.email ? 'checked' : 'disabled'} aria-label="Chọn ${esc(r.name)}"/></td>
-                    <td class="py-2 pr-3"><span class="text-xs font-semibold px-2 py-0.5 rounded ${r.role === 'MS' ? 'bg-blue-50 text-blue-800' : 'bg-cyan-50 text-cyan-800'}">${r.role}</span></td>
+                    <td class="py-2 pr-3"><span class="text-xs font-semibold px-2 py-0.5 rounded ${r.role === 'MS' ? 'bg-brand-600 text-white' : 'bg-brand-50 text-brand-800 border border-brand-100'}">${r.role}</span></td>
                     <td class="py-2 pr-3 font-medium">${esc(r.name)}</td>
-                    <td class="py-2 pr-3">${r.email ? esc(r.email) : '<span class="text-red-600">Thiếu email trong sheet “Email”</span>'}</td>
+                    <td class="py-2 pr-3">${r.email ? esc(r.email) : '<span class="text-signal-700">Thiếu email trong sheet “Email”</span>'}</td>
                     <td class="py-2 pr-3 text-right num">${r.rows}</td>
                     <td class="py-2 pr-3 text-right num">${fmt.format(r.to_buy)}</td>
-                    <td class="py-2"><button type="button" class="preview-btn text-blue-700 hover:underline" data-role="${r.role}" data-key="${esc(r.key)}" data-name="${esc(r.name)}">Xem</button></td>
-                </tr>`).join('') : '<tr><td colspan="7" class="py-4 text-slate-500">Không có item cảnh báo, không cần gửi email.</td></tr>';
+                    <td class="py-2"><button type="button" class="preview-btn text-brand-600 hover:underline" data-role="${r.role}" data-key="${esc(r.key)}" data-name="${esc(r.name)}">Xem</button></td>
+                </tr>`).join('') : '<tr><td colspan="7" class="py-4 text-muted">Không có item cảnh báo, không cần gửi email.</td></tr>';
             updateSendButton();
             const first = list[0];
             if (first && !state.previewKey) preview(first.role, first.key, first.name);
@@ -615,7 +632,7 @@
         $('btn-send-yes').addEventListener('click', () => { $('send-confirm').classList.add('hidden'); doSend(pendingSend); });
         $('btn-test').addEventListener('click', () => {
             const email = $('test-email').value.trim();
-            if (!email || !$('test-email').checkValidity()) { $('send-result').innerHTML = '<span class="text-red-700">Nhập email hợp lệ để gửi thử.</span>'; $('test-email').focus(); return; }
+            if (!email || !$('test-email').checkValidity()) { $('send-result').innerHTML = '<span class="text-signal-700">Nhập email hợp lệ để gửi thử.</span>'; $('test-email').focus(); return; }
             doSend({ test_email: email });
         });
         async function doSend(payload) {
@@ -623,11 +640,11 @@
             ['btn-send', 'btn-test'].forEach(id => $(id).disabled = true);
             try {
                 const res = await api('/send', { method: 'POST', body: JSON.stringify(payload) });
-                const lines = res.results.map(r => `<li>${r.status === 'sent' ? '✓' : r.status === 'failed' ? '✗' : '–'} ${esc(r.role)} ${esc(r.name)} → ${esc(r.email || 'không có email')}${r.error ? ` <span class="text-red-700">(${esc(r.error)})</span>` : ''}</li>`).join('');
+                const lines = res.results.map(r => `<li>${r.status === 'sent' ? '✓' : r.status === 'failed' ? '✗' : '–'} ${esc(r.role)} ${esc(r.name)} → ${esc(r.email || 'không có email')}${r.error ? ` <span class="text-signal-700">(${esc(r.error)})</span>` : ''}</li>`).join('');
                 $('send-result').innerHTML = `<p class="font-medium">Đã gửi ${res.sent}, lỗi ${res.failed}, bỏ qua ${res.skipped}.</p><ul class="mt-2 space-y-1">${lines}</ul>`;
                 loadLog();
             } catch (e) {
-                $('send-result').innerHTML = `<span class="text-red-700">${esc(e.message)}</span>`;
+                $('send-result').innerHTML = `<span class="text-signal-700">${esc(e.message)}</span>`;
             } finally {
                 $('btn-test').disabled = false; updateSendButton();
             }
@@ -636,12 +653,12 @@
             try {
                 const logs = await api('/email-log');
                 if (!logs.length) return;
-                const badge = { sent: 'text-emerald-700', failed: 'text-red-700', skipped: 'text-slate-500' };
+                const badge = { sent: 'text-emerald-700', failed: 'text-signal-700', skipped: 'text-muted' };
                 const label = { sent: 'Đã gửi', failed: 'Lỗi', skipped: 'Bỏ qua' };
-                $('log-rows').innerHTML = logs.map(l => `<tr class="border-t border-slate-100">
+                $('log-rows').innerHTML = logs.map(l => `<tr class="border-t border-brand-100">
                     <td class="py-2 pr-3 whitespace-nowrap">${esc((l.sent_at || '').replace('T', ' '))}</td>
                     <td class="py-2 pr-3">${esc(l.week)}</td>
-                    <td class="py-2 pr-3">${esc(l.role)} ${esc(l.name)}<div class="text-xs text-slate-500">${esc(l.email || '')}</div></td>
+                    <td class="py-2 pr-3">${esc(l.role)} ${esc(l.name)}<div class="text-xs text-muted">${esc(l.email || '')}</div></td>
                     <td class="py-2 pr-3 text-right num">${l.rows}</td>
                     <td class="py-2 pr-3 ${badge[l.status] || ''}" title="${esc(l.error || '')}">${label[l.status] || esc(l.status)}</td>
                     <td class="py-2">${esc(l.by)}</td></tr>`).join('');
@@ -680,14 +697,14 @@
             ruleTimer = setTimeout(async () => {
                 const c = Number(form.check_weeks.value), o = Number(form.order_weeks.value), off = Number(form.start_offset.value);
                 const box = $('rule-effect');
-                if (!c || !o || o < c) { box.innerHTML = '<span class="text-red-700">Số tuần đặt hàng phải lớn hơn hoặc bằng số tuần kiểm tra.</span>'; return; }
+                if (!c || !o || o < c) { box.innerHTML = '<span class="text-signal-700">Số tuần đặt hàng phải lớn hơn hoặc bằng số tuần kiểm tra.</span>'; return; }
                 try {
                     const d = await api(`/data?check_weeks=${c}&order_weeks=${o}&start_offset=${off}`);
                     const cur = state.data.summary;
                     const same = d.summary.items_alerted === cur.items_alerted && d.summary.total_to_buy === cur.total_to_buy;
                     box.innerHTML = `Với quy tắc này: <b>${d.summary.items_alerted}</b> item cảnh báo, To Buy <b>${fmt.format(d.summary.total_to_buy)}</b> (kiểm tra W${esc(d.window.start)} → W${esc(d.window.check_end)}, đặt đến W${esc(d.window.order_end)}).` +
-                        (same ? '' : ` <span class="text-slate-500">Hiện tại: ${cur.items_alerted} item, ${fmt.format(cur.total_to_buy)}.</span>`);
-                } catch (e) { box.innerHTML = `<span class="text-red-700">${esc(e.message)}</span>`; }
+                        (same ? '' : ` <span class="text-muted">Hiện tại: ${cur.items_alerted} item, ${fmt.format(cur.total_to_buy)}.</span>`);
+                } catch (e) { box.innerHTML = `<span class="text-signal-700">${esc(e.message)}</span>`; }
             }, 350);
         }
         ['check_weeks', 'order_weeks', 'start_offset'].forEach(n => form[n].addEventListener('input', previewRule));
@@ -708,7 +725,7 @@
                 await api('/settings', { method: 'POST', body: JSON.stringify(payload) });
                 $('save-result').innerHTML = '<span class="text-emerald-700">Đã lưu. Bảng cảnh báo đã cập nhật theo quy tắc mới.</span>';
                 await load(false);
-            } catch (e) { $('save-result').innerHTML = `<span class="text-red-700">${esc(e.message)}</span>`; }
+            } catch (e) { $('save-result').innerHTML = `<span class="text-signal-700">${esc(e.message)}</span>`; }
         });
 
         // ------------------------------------------------------------ boot
