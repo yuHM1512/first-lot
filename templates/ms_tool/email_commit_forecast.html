@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head><meta charset="utf-8"><title>Commit vs Forecast W{{ current_week }}</title></head>
-<body style="margin:0;padding:24px;background:#f6f8fb;font-family:Arial,Helvetica,sans-serif;color:#0f172a;">
-  <div style="max-width:880px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">
-    <div style="padding:20px 24px;border-bottom:3px solid #f97316;">
-      <div style="font-size:13px;color:#64748b;">Tuần {{ current_week }} · Commit vs Forecast</div>
-      <div style="font-size:20px;font-weight:bold;margin-top:4px;">
+<body style="margin:0;padding:24px;background:#f5f6fc;font-family:Arial,Helvetica,sans-serif;color:#1b2048;">
+  <div style="max-width:880px;margin:0 auto;background:#ffffff;border:1px solid #dde1f0;border-radius:12px;overflow:hidden;">
+    <div style="padding:20px 24px;border-bottom:3px solid #394191;">
+      <div style="font-size:13px;color:#5b6185;">HACHIBA M29, MS Tool: Commit vs Forecast tuần {{ current_week }}</div>
+      <div style="font-size:20px;font-weight:bold;margin-top:4px;color:#1b2048;">
         {{ rows|length }} item cần đặt thêm NPL – tổng {{ "{:,.0f}".format(total) }} sp
       </div>
     </div>
@@ -18,40 +18,40 @@
       </p>
       <table cellpadding="6" cellspacing="0" style="border-collapse:collapse;width:100%;font-size:13px;">
         <thead>
-          <tr style="background:#1c4587;color:#ffffff;text-align:center;">
-            <th style="border:1px solid #1c4587;">Iman</th>
-            <th style="border:1px solid #1c4587;">Model</th>
-            <th style="border:1px solid #1c4587;">Item</th>
-            <th style="border:1px solid #1c4587;">Size</th>
-            <th style="border:1px solid #1c4587;">Forecast đến W{{ window.order_end }}</th>
-            <th style="border:1px solid #1c4587;">Stock commit</th>
-            <th style="border:1px solid #1c4587;background:#facc15;color:#0f172a;">Tuần hết hàng</th>
-            <th style="border:1px solid #1c4587;background:#f97316;">To Buy</th>
-            <th style="border:1px solid #1c4587;">{{ 'SPL' if role == 'MS' else 'MS' }}</th>
+          <tr style="background:#394191;color:#ffffff;text-align:center;">
+            <th style="border:1px solid #394191;">Iman</th>
+            <th style="border:1px solid #394191;">Model</th>
+            <th style="border:1px solid #394191;">Item</th>
+            <th style="border:1px solid #394191;">Size</th>
+            <th style="border:1px solid #394191;">Forecast đến W{{ window.order_end }}</th>
+            <th style="border:1px solid #394191;">Stock commit</th>
+            <th style="border:1px solid #394191;background:#e5322d;">Tuần hết hàng</th>
+            <th style="border:1px solid #394191;background:#232a5e;">To Buy</th>
+            <th style="border:1px solid #394191;">{{ 'SPL' if role == 'MS' else 'MS' }}</th>
           </tr>
         </thead>
         <tbody>
           {% for r in rows %}
-          <tr style="background:{{ '#f3f6fb' if loop.index is even else '#ffffff' }};text-align:center;">
-            <td style="border:1px solid #cbd5e1;">{{ r.iman }}</td>
-            <td style="border:1px solid #cbd5e1;">{{ r.model }}</td>
-            <td style="border:1px solid #cbd5e1;" title="{{ r.item_name }}">{{ r.item }}</td>
-            <td style="border:1px solid #cbd5e1;">{{ r.size }}</td>
-            <td style="border:1px solid #cbd5e1;text-align:right;">{{ "{:,.0f}".format(r.forecast_order) }}</td>
-            <td style="border:1px solid #cbd5e1;text-align:right;{{ 'color:#b91c1c;' if r.commit < 0 else '' }}">{{ "{:,.0f}".format(r.commit) }}</td>
-            <td style="border:1px solid #cbd5e1;background:#fefce8;">{{ r.stockout_week }}</td>
-            <td style="border:1px solid #cbd5e1;background:#fff7ed;text-align:right;font-weight:bold;">{{ "{:,.0f}".format(r.to_buy) }}</td>
-            <td style="border:1px solid #cbd5e1;">{{ r.spl if role == 'MS' else r.ms }}</td>
+          <tr style="background:{{ '#f5f6fc' if loop.index is even else '#ffffff' }};text-align:center;">
+            <td style="border:1px solid #dde1f0;">{{ r.iman }}</td>
+            <td style="border:1px solid #dde1f0;">{{ r.model }}</td>
+            <td style="border:1px solid #dde1f0;" title="{{ r.item_name }}">{{ r.item }}</td>
+            <td style="border:1px solid #dde1f0;">{{ r.size }}</td>
+            <td style="border:1px solid #dde1f0;text-align:right;">{{ "{:,.0f}".format(r.forecast_order) }}</td>
+            <td style="border:1px solid #dde1f0;text-align:right;{{ 'color:#b91c1c;' if r.commit < 0 else '' }}">{{ "{:,.0f}".format(r.commit) }}</td>
+            <td style="border:1px solid #dde1f0;background:#fdecec;color:#c4231f;">{{ r.stockout_week }}</td>
+            <td style="border:1px solid #dde1f0;background:#eef0f9;text-align:right;font-weight:bold;color:#232a5e;">{{ "{:,.0f}".format(r.to_buy) }}</td>
+            <td style="border:1px solid #dde1f0;">{{ r.spl if role == 'MS' else r.ms }}</td>
           </tr>
           {% endfor %}
         </tbody>
       </table>
       {% if link %}
       <p style="margin:20px 0 0;">
-        <a href="{{ link }}" style="display:inline-block;background:#2563eb;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:bold;">Xem chi tiết trên MS Tool</a>
+        <a href="{{ link }}" style="display:inline-block;background:#394191;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:bold;">Xem chi tiết trên MS Tool</a>
       </p>
       {% endif %}
-      <p style="margin:20px 0 0;color:#64748b;font-size:12px;">
+      <p style="margin:20px 0 0;color:#5b6185;font-size:12px;">
         Forecast có thể thay đổi hàng tuần. Vui lòng xác nhận trước khi đặt hàng.<br>
         Best regards,<br>M29 Digital Team
       </p>
