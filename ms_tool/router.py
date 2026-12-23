@@ -129,6 +129,7 @@ def build_router(get_current_user: Callable) -> APIRouter:
                 "warning": service.last_sync_error(),
             },
             "settings": service.settings_to_dict(settings),
+            "real_send_enabled": service.real_send_enabled(),
         }
 
     @router.get("/api/ms-tool/commit-forecast/export.xlsx")
@@ -148,8 +149,9 @@ def build_router(get_current_user: Callable) -> APIRouter:
         require_user(request, db)
         settings = service.get_settings(db)
         result = service.analyze(service.get_source(), service.rule_from_settings(settings), settings.urgent_weeks)
-        rows = service.group_by_owner(result["alerts"], role.upper()).get(key, [])
-        return HTMLResponse(service.build_email_html(role.upper(), key or "(Chưa gán)", rows,
+        role = role.upper()
+        rows = service.rows_for(result["alerts"], role, key)
+        return HTMLResponse(service.build_email_html(role, key or "(Chưa gán)", rows,
                                                      result["current_week"], result["window"]))
 
     # ------------------------------------------------------------------ settings / email
@@ -170,9 +172,16 @@ def build_router(get_current_user: Callable) -> APIRouter:
         user = require_user(request, db)
         if payload.test_email and "@" not in payload.test_email:
             raise HTTPException(status_code=422, detail="Email test không hợp lệ")
-        only = [t.model_dump() for t in payload.targets] if payload.targets else None
-        return service.send_alerts(db, triggered_by=getattr(user, "name", None) or "user",
-                                   only=only, test_email=payload.test_email or None)
+        if not payload.test_email and not payload.targets:
+            raise HTTPException(status_code=422, detail="Chưa chọn người nhận")
+        only = [t.model_dump() for t in payload.targets] if payload.targets is not None else None
+        try:
+            return service.send_alerts(db, triggered_by=getattr(user, "name", None) or "user",
+                                       only=only, test_email=payload.test_email or None)
+        except service.RealSendDisabled as exc:
+            raise HTTPException(status_code=403, detail=str(exc))
+        except Exception as exc:
+            raise HTTPException(status_code=502, detail=f"Chưa gửi email nào: {exc}")
 
     @router.get("/api/ms-tool/commit-forecast/email-log")
     def cf_email_log(request: Request, limit: int = 50, db: Session = Depends(get_db)):
@@ -200,7 +209,9 @@ def _worker():
         try:
             settings = service.get_settings(db)
             now = datetime.now(TZ).replace(tzinfo=None)
-            if service.is_due(settings, now):
+            if service.real_send_enabled() and service.is_due(settings, now):
+                # Sheet unreadable -> raises here, so the slot stays free and is retried.
+                service.get_source(force=True, allow_stale=False)
                 # Mark the slot as used first so a failing SMTP never causes a retry storm.
                 settings.last_sent_at = now
                 db.commit()

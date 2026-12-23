@@ -1,61 +1,22 @@
 <!DOCTYPE html>
 <html lang="vi">
-<head><meta charset="utf-8"><title>Commit vs Forecast W{{ current_week }}</title></head>
-<body style="margin:0;padding:24px;background:#f5f6fc;font-family:Arial,Helvetica,sans-serif;color:#1b2048;">
-  <div style="max-width:880px;margin:0 auto;background:#ffffff;border:1px solid #dde1f0;border-radius:12px;overflow:hidden;">
-    <div style="padding:20px 24px;border-bottom:3px solid #394191;">
-      <div style="font-size:13px;color:#5b6185;">HACHIBA M29, MS Tool: Commit vs Forecast tuần {{ current_week }}</div>
-      <div style="font-size:20px;font-weight:bold;margin-top:4px;color:#1b2048;">
-        {{ rows|length }} item cần đặt thêm NPL – tổng {{ "{:,.0f}".format(total) }} sp
-      </div>
-    </div>
-    <div style="padding:20px 24px;font-size:14px;line-height:1.6;">
-      <p style="margin:0 0 12px;">Xin chào {{ name }},</p>
-      <p style="margin:0 0 16px;">
-        Các item dưới đây có stock commit <b>không đủ</b> cho forecast từ W{{ window.start }} đến W{{ window.check_end }}.
-        Số lượng <b>To Buy</b> = forecast đến W{{ window.order_end }} trừ stock commit.
-        Vui lòng kiểm tra và quyết định đặt nguyên phụ liệu trước khi PO về.
-      </p>
-      <table cellpadding="6" cellspacing="0" style="border-collapse:collapse;width:100%;font-size:13px;">
-        <thead>
-          <tr style="background:#394191;color:#ffffff;text-align:center;">
-            <th style="border:1px solid #394191;">Iman</th>
-            <th style="border:1px solid #394191;">Model</th>
-            <th style="border:1px solid #394191;">Item</th>
-            <th style="border:1px solid #394191;">Size</th>
-            <th style="border:1px solid #394191;">Forecast đến W{{ window.order_end }}</th>
-            <th style="border:1px solid #394191;">Stock commit</th>
-            <th style="border:1px solid #394191;background:#e5322d;">Tuần hết hàng</th>
-            <th style="border:1px solid #394191;background:#232a5e;">To Buy</th>
-            <th style="border:1px solid #394191;">{{ 'SPL' if role == 'MS' else 'MS' }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for r in rows %}
-          <tr style="background:{{ '#f5f6fc' if loop.index is even else '#ffffff' }};text-align:center;">
-            <td style="border:1px solid #dde1f0;">{{ r.iman }}</td>
-            <td style="border:1px solid #dde1f0;">{{ r.model }}</td>
-            <td style="border:1px solid #dde1f0;" title="{{ r.item_name }}">{{ r.item }}</td>
-            <td style="border:1px solid #dde1f0;">{{ r.size }}</td>
-            <td style="border:1px solid #dde1f0;text-align:right;">{{ "{:,.0f}".format(r.forecast_order) }}</td>
-            <td style="border:1px solid #dde1f0;text-align:right;{{ 'color:#b91c1c;' if r.commit < 0 else '' }}">{{ "{:,.0f}".format(r.commit) }}</td>
-            <td style="border:1px solid #dde1f0;background:#fdecec;color:#c4231f;">{{ r.stockout_week }}</td>
-            <td style="border:1px solid #dde1f0;background:#eef0f9;text-align:right;font-weight:bold;color:#232a5e;">{{ "{:,.0f}".format(r.to_buy) }}</td>
-            <td style="border:1px solid #dde1f0;">{{ r.spl if role == 'MS' else r.ms }}</td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-      {% if link %}
-      <p style="margin:20px 0 0;">
-        <a href="{{ link }}" style="display:inline-block;background:#394191;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:bold;">Xem chi tiết trên MS Tool</a>
-      </p>
-      {% endif %}
-      <p style="margin:20px 0 0;color:#5b6185;font-size:12px;">
-        Forecast có thể thay đổi hàng tuần. Vui lòng xác nhận trước khi đặt hàng.<br>
-        Best regards,<br>M29 Digital Team
-      </p>
-    </div>
-  </div>
+<head><meta charset="utf-8"><title>Vượt Commit - Week {{ current_week }}</title></head>
+<body style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#000000;">
+  {% if is_summary %}
+  <p>Xin chào chị,<br>Vui lòng xem danh sách TỔNG HỢP các ITEM vượt Commit - Forecast (Week {{ current_week }}, {{ total_rows }} dòng) dưới đây:</p>
+  {% if table|length < total_rows %}
+  <p><i>Bảng dưới chỉ hiển thị {{ table|length }}/{{ total_rows }} dòng đầu, vui lòng xem đầy đủ tại file Excel đính kèm.</i></p>
+  {% endif %}
+  {% else %}
+  <p>Xin chào anh/chị,<br>Vui lòng xem danh sách các ITEM vượt Commit - Forecast dưới đây:</p>
+  {% endif %}
+  <table border="1" cellpadding="5" cellspacing="0" style="border-collapse:collapse;font-family:Arial;font-size:13px;">
+    <tr style="background-color:#394191;color:#ffffff;">{% for h in headers %}<th>{{ h }}</th>{% endfor %}</tr>
+    {% for row in table %}
+    <tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>
+    {% endfor %}
+  </table>
+  <p>Danh sách đầy đủ có trong file Excel đính kèm.{% if link %} Xem trên MS Tool: <a href="{{ link }}">Click here</a>{% endif %}</p>
+  <p>Best regards,<br>M29 Team</p>
 </body>
 </html>

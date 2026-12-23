@@ -4,6 +4,7 @@ Uses Gmail SMTP with App Password.
 """
 import smtplib
 import os
+from email.mime.application import MIMEApplication
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from dotenv import load_dotenv
@@ -64,9 +65,9 @@ def build_schedule_alert_email_html(body_text, detail_rows, date_range_str):
         date_range_str=date_range_str
     )
 
-def send_email(to_emails, subject, html_body, cc_emails=None):
-    """Send an HTML email via Gmail SMTP."""
-    msg = MIMEMultipart("alternative")
+def send_email(to_emails, subject, html_body, cc_emails=None, attachments=None):
+    """Send an HTML email via Gmail SMTP. ``attachments`` = [(filename, bytes), ...]."""
+    msg = MIMEMultipart("mixed" if attachments else "alternative")
     msg["From"] = SMTP_EMAIL
     msg["To"] = to_emails
     msg["Subject"] = subject
@@ -74,6 +75,10 @@ def send_email(to_emails, subject, html_body, cc_emails=None):
         msg["Cc"] = cc_emails
 
     msg.attach(MIMEText(html_body, "html", "utf-8"))
+    for filename, content in attachments or []:
+        part = MIMEApplication(content)
+        part.add_header("Content-Disposition", "attachment", filename=("utf-8", "", filename))
+        msg.attach(part)
 
     all_recipients = [e.strip() for e in to_emails.split(",")]
     if cc_emails:

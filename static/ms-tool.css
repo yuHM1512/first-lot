@@ -57,7 +57,8 @@ input[type="checkbox"] { accent-color: var(--brand-600); }
 .data-table thead th { background: var(--brand-50); color: var(--brand-800); position: sticky; top: 0; z-index: 1; }
 .row-btn:hover { background: #f6f7fd; }
 .row-btn[aria-current="true"] { background: var(--brand-50); box-shadow: inset 4px 0 0 var(--brand-600); }
-.table-scroll { max-height: calc(100vh - 300px); min-height: 240px; overflow: auto; }
+/* Fill the screen below the sticky header; never cut a short list (about 10 rows) */
+.table-scroll { max-height: max(680px, calc(100vh - 190px)); min-height: 240px; overflow: auto; }
 .table-scroll::-webkit-scrollbar:horizontal { height: 0; }
 .scroll-top { overflow-x: auto; overflow-y: hidden; height: 14px; background: var(--brand-50); border-bottom: 1px solid var(--line); }
 .scroll-top > div { height: 1px; }
